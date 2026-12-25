@@ -134,6 +134,75 @@ def add_host(
     return _redirect("/properties", notice=f"Host {values['name']} added.")
 
 
+def _host_or_404(db: sqlite3.Connection, host_id: int) -> sqlite3.Row:
+    row = db.execute("SELECT * FROM hosts WHERE id = ?", (host_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, "No such host.")
+    return row
+
+
+def _host_page(request, db, host_id, *, values=None, error=None, status_code=200):
+    row = _host_or_404(db, host_id)
+    context = {
+        "host": row,
+        "values": values
+        or {
+            "name": row["name"],
+            "tax_mode": row["tax_mode"],
+            "nipt": row["nipt"] or "",
+            "vat_registered": "1" if row["vat_registered"] else "",
+        },
+        "tax_modes": validate.TAX_MODES,
+    }
+    if error:
+        context["error"] = error
+    else:
+        context.update(_flash(request))
+    return page(request, "calendar/host.html", status_code=status_code, **context)
+
+
+@router.get("/hosts/{host_id}")
+def host_page(host_id: int, request: Request, db: sqlite3.Connection = Depends(get_db)):
+    return _host_page(request, db, host_id)
+
+
+@router.post("/hosts/{host_id}")
+def edit_host(
+    host_id: int,
+    request: Request,
+    form: Annotated[HostForm, Form()],
+    db: sqlite3.Connection = Depends(get_db),
+):
+    old = _host_or_404(db, host_id)
+    try:
+        values = validate.host(form.name, form.tax_mode, form.nipt, bool(form.vat_registered))
+    except validate.FormError as exc:
+        return _host_page(
+            request, db, host_id, values=form.model_dump(), error=str(exc), status_code=422
+        )
+    with db:
+        db.execute(
+            "UPDATE hosts SET name = ?, tax_mode = ?, nipt = ?, vat_registered = ? WHERE id = ?",
+            (values["name"], values["tax_mode"], values["nipt"], values["vat_registered"], host_id),
+        )
+    message = "Host saved."
+    if (old["tax_mode"], old["vat_registered"]) != (values["tax_mode"], values["vat_registered"]):
+        used = db.execute(
+            """SELECT
+                 (SELECT COUNT(*) FROM invoices i JOIN bookings b ON b.id = i.booking_id
+                    JOIN properties p ON p.id = b.property_id WHERE p.host_id = ?),
+                 (SELECT COUNT(*) FROM bookings b JOIN properties p ON p.id = b.property_id
+                    WHERE p.host_id = ? AND b.kind = 'stay' AND b.room_total_cents IS NOT NULL)""",
+            (host_id, host_id),
+        ).fetchone()
+        if used[0] or used[1]:
+            message += (
+                " Existing invoices stay as they are and must be checked. The income sheet"
+                " now follows the new kind of host for every year."
+            )
+    return _redirect(f"/hosts/{host_id}", notice=message)
+
+
 def _host_exists(db: sqlite3.Connection, host_id: int | None) -> bool:
     return (
         host_id is not None

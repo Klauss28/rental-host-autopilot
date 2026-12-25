@@ -32,6 +32,11 @@
 <p>No properties yet. Add a host first, then the property.</p>
 {% endif %}
 
+{% if hosts %}
+<h2>Hosts</h2>
+<ul>{% for host in hosts %}<li>{{ host.name }}, {{ tax_modes[host.tax_mode] }} · <a href="/hosts/{{ host.id }}">Edit</a></li>{% endfor %}</ul>
+{% endif %}
+
 <h2>Add a host</h2>
 <p>The host is the person or company that is paid and pays the tax. One computer can hold several hosts, for example a mother and a son.</p>
 <form class="box" method="post" action="/hosts">
