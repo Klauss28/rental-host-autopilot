@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ property.name }}{% endblock %}
+{% block content %}
+<p><a href="/properties">All properties</a></p>
+<h1>{{ property.name }}</h1>
+<p>Host: {{ property.host_name }}. <a href="/bookings?property={{ property.id }}">See its bookings</a> · <a href="/bookings/new?property={{ property.id }}">Add a booking by hand</a></p>
+
+<h2>Details</h2>
+<form class="box" method="post" action="/properties/{{ property.id }}">
+  <label for="name">Property name</label>
+  <input id="name" name="name" value="{{ values.name }}" maxlength="120" required>
+  <label for="cert">Certificate</label>
+  <select id="cert" name="certification" aria-describedby="cert-help">
+    {% for key, label in certifications.items() %}<option value="{{ key }}"{% if values.certification == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <p><small id="cert-help">Choose what the official papers of this property say. It decides the VAT rate on the room line. If you are not sure, ask your accountant.</small></p>
+  <label for="guide">Guide for guests</label>
+  <textarea id="guide" name="guide" maxlength="5000" aria-describedby="guide-help">{{ values.guide }}</textarea>
+  <p><small id="guide-help">What any guest may know: check-in times, parking, the way to the beach, house rules. The reply bot answers only from this text.</small></p>
+  <label for="private">Private details</label>
+  <textarea id="private" name="private_info" maxlength="2000" aria-describedby="private-help">{{ values.private_info }}</textarea>
+  <p><small id="private-help">Door code, wifi password. The reply bot sees this only for a guest whose stay you linked, from the day before check-in to check-out.</small></p>
+  <p><button type="submit">Save the property</button></p>
+</form>
+
+<h2>Calendars</h2>
+<p>Each site gives you a secret calendar address (a link ending in <code>.ics</code> or similar). Anyone who has it can read your calendar, so this page never shows it again after you save it. The calendars hold dates only: no guest names, no prices. After an import, open each booking and add them.</p>
+{% for source, name in sources.items() %}
+{% set feed = feeds.get(source) %}
+<section class="card" aria-labelledby="feed-{{ source }}">
+  <h3 id="feed-{{ source }}">{{ name }}</h3>
+  {% if feed %}
+    <p>Saved address: {{ mask(feed.url) }}</p>
+    {% if feed.last_error %}<p class="note bad">Last import failed: {{ feed.last_error }} Your bookings were not changed.</p>
+    {% elif feed.last_sync_at %}<p class="soft">Last import: {{ feed.last_sync_at }}</p>
+    {% else %}<p class="soft">Not imported yet.</p>{% endif %}
+    <form class="inline" method="post" action="/properties/{{ property.id }}/feeds/{{ source }}/sync"><button type="submit">Sync now</button></form>
+    <form class="inline" method="post" action="/properties/{{ property.id }}/feeds/{{ source }}/remove"><button type="submit" class="danger">Remove the address</button></form>
+  {% else %}
+    <p>No address yet.</p>
+  {% endif %}
+  <form method="post" action="/properties/{{ property.id }}/feeds/{{ source }}">
+    <label for="url-{{ source }}">{% if feed %}Replace the address{% else %}Calendar address{% endif %}</label>
+    <input id="url-{{ source }}" name="url" type="url" autocomplete="off" spellcheck="false" aria-describedby="url-{{ source }}-help"{% if typed_address and typed_address[0] == source %} value="{{ typed_address[1] }}"{% endif %}>
+    <p><small id="url-{{ source }}-help">{% if source == "airbnb" %}In Airbnb: Calendar, Availability settings, Connect calendars, Export calendar. Copy the link. It starts with https://www.airbnb.{% else %}In Booking.com: Rates and availability, Sync calendars, Export calendar. Copy the link. It starts with https://ical.booking.com{% endif %}</small></p>
+    <p><button type="submit" class="plain">{% if feed %}Replace the address{% else %}Save the address{% endif %}</button></p>
+  </form>
+</section>
+{% endfor %}
+
+<h2>Upload a calendar file</h2>
+<p>If you do not want to use an address, download the calendar file (<code>.ics</code>) from the site and upload it here. Upload it again later to update.</p>
+<form class="box" method="post" action="/properties/{{ property.id }}/upload" enctype="multipart/form-data">
+  <label for="upload-source">The file comes from</label>
+  <select id="upload-source" name="source" required>
+    {% for source, name in sources.items() %}<option value="{{ source }}">{{ name }}</option>{% endfor %}
+  </select>
+  <label for="upload-file">Calendar file (.ics, up to 2 MB)</label>
+  <input id="upload-file" name="file" type="file" accept=".ics,text/calendar" required>
+  <p><button type="submit">Upload and import</button></p>
+</form>
+{% endblock %}

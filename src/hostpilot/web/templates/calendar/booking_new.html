@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "calendar/_booking_fields.html" import money_fields %}
+{% block title %}Add a booking{% endblock %}
+{% block content %}
+<p><a href="/bookings">All bookings</a></p>
+<h1>Add a booking by hand</h1>
+<p>For a guest who did not book through a calendar, for example a phone call. It is a stay from the start.</p>
+{% if properties %}
+<form class="box" method="post" action="/bookings/new">
+  <label for="property">Property</label>
+  <select id="property" name="property_id" required>
+    <option value="">Choose a property</option>
+    {% for p in properties %}<option value="{{ p.id }}"{% if values.get('property_id') == p.id|string %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+  </select>
+  <div class="row">
+    <div>
+      <label for="check_in">Check-in</label>
+      <input id="check_in" name="check_in" type="date" value="{{ values.get('check_in', '') }}" required>
+    </div>
+    <div>
+      <label for="check_out">Check-out</label>
+      <input id="check_out" name="check_out" type="date" value="{{ values.get('check_out', '') }}" aria-describedby="out-help" required>
+    </div>
+  </div>
+  <p><small id="out-help">The check-out day is the morning the guest leaves. It is not a night: a guest who arrives on the 1st and leaves on the 4th stays 3 nights.</small></p>
+  {{ money_fields(values, currencies) }}
+  <p><button type="submit">Add the booking</button></p>
+</form>
+{% else %}
+<p>There is no property yet. <a href="/properties">Add one first</a>.</p>
+{% endif %}
+{% endblock %}
