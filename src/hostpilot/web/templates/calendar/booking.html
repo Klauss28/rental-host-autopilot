@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% from "calendar/_booking_fields.html" import money_fields %}
+{% block title %}Booking{% endblock %}
+{% block content %}
+<p><a href="/bookings">All bookings</a></p>
+<h1>{{ b.check_in|day }} to {{ b.check_out|day }}</h1>
+<p>
+  <span class="tag {{ css }}">{{ label }}</span>
+  {{ nights }} night{{ "" if nights == 1 else "s" }} · {{ b.property_name }} · {{ sources[b.source] }}
+  {% if b.phone_last4 %} · phone ends with {{ b.phone_last4 }}{% endif %}
+  {% if b.reservation_url %} · <a href="{{ b.reservation_url }}" rel="noopener noreferrer">Open the reservation at Airbnb</a>{% endif %}
+</p>
+<p class="soft">The check-out day is not a night. The calendars hold dates only: add the guest and the amounts below.</p>
+
+{% if b.status == "missing" %}
+<p class="note warn">This booking is no longer in the calendar. It may have been cancelled there. Nothing was deleted: cancel it here if it is gone, or leave it.</p>
+{% endif %}
+{% if b.kind == "unconfirmed" and b.status == "active" %}
+<div class="note warn" role="group" aria-label="Stay or block">
+  <p>Booking.com uses the same text for a real booking and for a day you closed. Which is this?</p>
+  <form class="inline" method="post" action="/bookings/{{ b.id }}/kind"><input type="hidden" name="kind" value="stay"><button type="submit">It is a stay</button></form>
+  <form class="inline" method="post" action="/bookings/{{ b.id }}/kind"><input type="hidden" name="kind" value="block"><button type="submit" class="plain">It is a block (nobody stays)</button></form>
+</div>
+{% endif %}
+{% if clash_rows %}
+<div class="note bad">
+  <p>Double booking: this overlaps</p>
+  <ul>{% for other in clash_rows %}<li><a href="/bookings/{{ other.id }}">{{ other.check_in|day }} to {{ other.check_out|day }}</a>, {{ sources[other.source] }}{% if other.guest_name %}, {{ other.guest_name }}{% endif %}</li>{% endfor %}</ul>
+  <p>If one of them is only a copy of the other calendar (the calendars are connected to each other), mark that one as a block.</p>
+</div>
+{% endif %}
+{% if b.invoice_status %}
+<p>An invoice exists for this booking ({{ b.invoice_status }}). <a href="/invoices?booking={{ b.id }}">Open it</a></p>
+{% else %}
+<p><a href="/invoices?booking={{ b.id }}">Invoices for this booking</a></p>
+{% endif %}
+
+<h2>Details</h2>
+<form class="box" method="post" action="/bookings/{{ b.id }}">
+  {% if editable_dates %}
+  <div class="row">
+    <div><label for="check_in">Check-in</label><input id="check_in" name="check_in" type="date" value="{{ values.get('check_in', '') }}" required></div>
+    <div><label for="check_out">Check-out</label><input id="check_out" name="check_out" type="date" value="{{ values.get('check_out', '') }}" required></div>
+  </div>
+  {% endif %}
+  {{ money_fields(values, currencies) }}
+  <p><button type="submit">Save</button></p>
+</form>
+
+<h2>Extras</h2>
+<p>Things the guest paid for besides the room. Each one becomes its own line on the invoice. Prices are in {{ b.currency }}.</p>
+{% if extras %}
+<div class="scroll"><table>
+  <thead><tr><th>Date</th><th>Kind</th><th>Description</th><th class="num">Quantity</th><th class="num">Price of one</th><th>Remove</th></tr></thead>
+  <tbody>
+  {% for e in extras %}
+    <tr>
+      <td>{{ e.service_date|day }}</td><td>{{ extra_kinds[e.kind] }}</td><td>{{ e.description }}</td>
+      <td class="num">{{ e.quantity }}</td><td class="num">{{ e.unit_price_cents|money(b.currency) }}</td>
+      <td><form class="inline" method="post" action="/bookings/{{ b.id }}/extras/{{ e.id }}/delete"><button type="submit" class="danger" aria-label="Delete {{ e.description }}">Delete</button></form></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p>No extras.</p>{% endif %}
+
+<form class="box" method="post" action="/bookings/{{ b.id }}/extras">
+  <label for="x-kind">Kind</label>
+  <select id="x-kind" name="kind" aria-describedby="x-kind-help">
+    {% for key, name in extra_kinds.items() %}<option value="{{ key }}"{% if extra_values.get('kind') == key %} selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  <p><small id="x-kind-help">The kind decides the VAT rate. Restaurant meals have the lower rate only at a certified agritourism.</small></p>
+  <label for="x-desc">Description</label>
+  <input id="x-desc" name="description" value="{{ extra_values.get('description', '') }}" maxlength="120" required>
+  <div class="row">
+    <div><label for="x-qty">Quantity</label><input id="x-qty" name="quantity" inputmode="numeric" value="{{ extra_values.get('quantity', '1') }}" required></div>
+    <div><label for="x-price">Price of one ({{ b.currency }})</label><input id="x-price" name="unit_price" inputmode="decimal" value="{{ extra_values.get('unit_price', '') }}" required></div>
+    <div><label for="x-date">Date</label><input id="x-date" name="service_date" type="date" value="{{ extra_values.get('service_date', '') }}" aria-describedby="x-date-help" required></div>
+  </div>
+  <p><small id="x-date-help">A day of the stay. The check-out day is allowed.</small></p>
+  <p><button type="submit">Add the extra</button></p>
+</form>
+
+<h2>Change the state</h2>
+<div class="card">
+  {% if b.kind != "unconfirmed" %}
+  <form class="inline" method="post" action="/bookings/{{ b.id }}/kind">
+    {% if b.kind == "stay" %}<input type="hidden" name="kind" value="block"><button type="submit" class="plain">Mark as a block (nobody stays)</button>
+    {% else %}<input type="hidden" name="kind" value="stay"><button type="submit" class="plain">Mark as a stay</button>{% endif %}
+  </form>
+  {% endif %}
+  {% if b.status == "cancelled" %}
+  <form class="inline" method="post" action="/bookings/{{ b.id }}/restore"><button type="submit">Restore the booking</button></form>
+  {% else %}
+  <form class="inline" method="post" action="/bookings/{{ b.id }}/cancel"><button type="submit" class="danger">Cancel the booking</button></form>
+  {% endif %}
+  {% if b.status == "missing" %}
+  <form class="inline" method="post" action="/bookings/{{ b.id }}/restore"><button type="submit" class="plain">Keep it (it is still real)</button></form>
+  {% endif %}
+  <p class="soft">A cancelled booking is kept, but it has no invoice, no income and no clash. The calendar import never changes a cancellation.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% macro money_fields(values, currencies, prefix="") %}
+  <label for="{{ prefix }}guest">Guest name</label>
+  <input id="{{ prefix }}guest" name="guest_name" value="{{ values.get('guest_name', '') }}" maxlength="120" aria-describedby="{{ prefix }}guest-help">
+  <p><small id="{{ prefix }}guest-help">The calendars from Booking.com and Airbnb do not contain the guest's name. Type it as it should be on the invoice.</small></p>
+
+  <label for="{{ prefix }}currency">Currency</label>
+  <select id="{{ prefix }}currency" name="currency" aria-describedby="{{ prefix }}currency-help">
+    {% for c in currencies %}<option value="{{ c }}"{% if values.get('currency') == c %} selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <p><small id="{{ prefix }}currency-help">The currency of the amounts below: ALL (lek) or EUR (euro).</small></p>
+
+  <label for="{{ prefix }}total">Room total</label>
+  <input id="{{ prefix }}total" name="room_total" inputmode="decimal" value="{{ values.get('room_total', '') }}" aria-describedby="{{ prefix }}total-help">
+  <p><small id="{{ prefix }}total-help">What the guest pays for the room for the whole stay, taxes included. The calendars hold no prices: copy it from the booking confirmation. Leave empty if you do not know yet.</small></p>
+
+  <label for="{{ prefix }}commission">Commission</label>
+  <input id="{{ prefix }}commission" name="commission" inputmode="decimal" value="{{ values.get('commission', '') }}" aria-describedby="{{ prefix }}commission-help">
+  <p><small id="{{ prefix }}commission-help">What Booking.com or Airbnb keeps from this stay, in the same currency. The tax paper counts your income after it. Leave empty for 0.</small></p>
+
+  <label for="{{ prefix }}rate">Exchange rate (euro stays only)</label>
+  <input id="{{ prefix }}rate" name="rate_to_all" inputmode="decimal" value="{{ values.get('rate_to_all', '') }}" aria-describedby="{{ prefix }}rate-help">
+  <p><small id="{{ prefix }}rate-help">How many lek one euro was worth, for example 96.5. The invoice and the income sheet are in lek, so a euro stay needs it.</small></p>
+
+  <label for="{{ prefix }}paid">Paid on</label>
+  <input id="{{ prefix }}paid" name="paid_on" type="date" value="{{ values.get('paid_on', '') }}" aria-describedby="{{ prefix }}paid-help">
+  <p><small id="{{ prefix }}paid-help">The day you received the money. It decides the month in the income sheet. Leave empty if not paid yet.</small></p>
+
+  <label for="{{ prefix }}notes">Notes</label>
+  <textarea id="{{ prefix }}notes" name="notes" maxlength="2000" aria-describedby="{{ prefix }}notes-help">{{ values.get('notes', '') }}</textarea>
+  <p><small id="{{ prefix }}notes-help">For you only. Notes are never put on an invoice.</small></p>
+{% endmacro %}

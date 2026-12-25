@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Properties{% endblock %}
+{% block content %}
+<h1>Properties</h1>
+<p>A property is a flat, house or room you let. Its calendars from Airbnb and Booking.com bring in the dates of your guests. The calendars do not contain guest names or prices: you add those on each booking.</p>
+
+{% if properties %}
+<div class="scroll"><table>
+  <thead><tr><th>Property</th><th>Host</th><th>Airbnb calendar</th><th>Booking.com calendar</th><th>To confirm</th></tr></thead>
+  <tbody>
+  {% for item in properties %}
+    <tr>
+      <td><a href="/properties/{{ item.row.id }}">{{ item.row.name }}</a><br><small>{{ certifications[item.row.certification] }}</small></td>
+      <td>{{ item.row.host_name }}</td>
+      {% for source in ["airbnb", "booking"] %}
+      <td>
+        {% set feed = item.feeds.get(source) %}
+        {% if feed %}
+          <small>{{ mask(feed.url) }}</small><br>
+          {% if feed.last_error %}<span class="tag bad">Problem</span> {{ feed.last_error }}
+          {% elif feed.last_sync_at %}<small>Synced {{ feed.last_sync_at }}</small>
+          {% else %}<small>Not synced yet</small>{% endif %}
+        {% else %}<small>No address</small>{% endif %}
+      </td>
+      {% endfor %}
+      <td>{% if item.waiting %}<a href="/bookings?property={{ item.row.id }}&amp;state=confirm">{{ item.waiting }}</a>{% else %}0{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p>No properties yet. Add a host first, then the property.</p>
+{% endif %}
+
+<h2>Add a host</h2>
+<p>The host is the person or company that is paid and pays the tax. One computer can hold several hosts, for example a mother and a son.</p>
+<form class="box" method="post" action="/hosts">
+  <label for="host-name">Name</label>
+  <input id="host-name" name="name" value="{{ host_values.get('name', '') }}" maxlength="120" required>
+  <label for="host-mode">Kind of host</label>
+  <select id="host-mode" name="tax_mode" aria-describedby="host-mode-help">
+    {% for key, label in tax_modes.items() %}<option value="{{ key }}"{% if host_values.get('tax_mode') == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <p><small id="host-mode-help">An individual has no business and gets no fiscal invoices: only the yearly income paper (DIVA). A business has a NIPT and gets one invoice draft per stay.</small></p>
+  <label for="host-nipt">NIPT (business only)</label>
+  <input id="host-nipt" name="nipt" value="{{ host_values.get('nipt', '') }}" maxlength="10" autocomplete="off" aria-describedby="host-nipt-help">
+  <p><small id="host-nipt-help">A letter, 8 digits and a letter, like L00000000X.</small></p>
+  <label><input type="checkbox" name="vat_registered" value="1"{% if host_values.get('vat_registered') %} checked{% endif %}> Registered for VAT (business only)</label>
+  <p><button type="submit">Add the host</button></p>
+</form>
+
+<h2>Add a property</h2>
+{% if hosts %}
+<form class="box" method="post" action="/properties">
+  <label for="prop-host">Host</label>
+  <select id="prop-host" name="host_id" required>
+    <option value="">Choose a host</option>
+    {% for host in hosts %}<option value="{{ host.id }}"{% if property_values.get('host_id') == host.id|string %} selected{% endif %}>{{ host.name }}</option>{% endfor %}
+  </select>
+  <label for="prop-name">Property name</label>
+  <input id="prop-name" name="name" value="{{ property_values.get('name', '') }}" maxlength="120" required>
+  <label for="prop-cert">Certificate</label>
+  <select id="prop-cert" name="certification" aria-describedby="prop-cert-help">
+    {% for key, label in certifications.items() %}<option value="{{ key }}"{% if property_values.get('certification') == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <p><small id="prop-cert-help">Choose what the official papers of this property say. It decides the VAT rate on the room line. If you are not sure, ask your accountant.</small></p>
+  <label for="prop-guide">Guide for guests</label>
+  <textarea id="prop-guide" name="guide" maxlength="5000" aria-describedby="prop-guide-help">{{ property_values.get('guide', '') }}</textarea>
+  <p><small id="prop-guide-help">What any guest may know: check-in times, parking, the way to the beach, house rules. The reply bot answers only from this text.</small></p>
+  <label for="prop-private">Private details</label>
+  <textarea id="prop-private" name="private_info" maxlength="2000" aria-describedby="prop-private-help">{{ property_values.get('private_info', '') }}</textarea>
+  <p><small id="prop-private-help">Door code, wifi password. The reply bot sees this only for a guest whose stay you linked, from the day before check-in to check-out.</small></p>
+  <p><button type="submit">Add the property</button></p>
+</form>
+{% else %}
+<p>Add a host above first.</p>
+{% endif %}
+{% endblock %}
