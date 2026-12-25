@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<h1>Messages</h1>
+<p>Who answers guests now: <strong>{{ responder }}</strong>.</p>
+<p class="soft">"Sent" means the reply is in this app's outbox. This version does not send anything to WhatsApp.</p>
+
+<h2>Conversations</h2>
+{% if conversations %}
+<div class="scroll"><table>
+  <thead><tr><th>Guest</th><th>Property</th><th>Last message</th><th>State</th></tr></thead>
+  <tbody>
+  {% for c in conversations %}
+    <tr>
+      <td><a href="/messages/{{ c.id }}">{{ c.guest_phone }}</a>{% if c.guest_name %}<br><small class="soft">{{ c.guest_name }}</small>{% endif %}</td>
+      <td>{{ c.property_name }}</td>
+      <td>{{ (c.last_text or "-")[:80] }}</td>
+      <td>
+        {% if c.needs_host %}<span class="tag bad">waiting for you</span>{% endif %}
+        {% if c.drafts %}<span class="tag warn">draft to check</span>{% endif %}
+        {% if not c.needs_host and not c.drafts %}<span class="tag good">answered</span>{% endif %}
+        <span class="tag">{{ "automatic" if c.mode == "auto" else "drafts" }}</span>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p>No conversations yet. Use the simulator below, or point the WhatsApp webhook at <code>/webhooks/whatsapp</code>.</p>{% endif %}
+
+<h2>Simulator: write as a guest</h2>
+<form class="box" method="post" action="/messages/simulate">
+  <p class="soft">For testing. It starts a test conversation, or continues the one with the same number, and runs the same steps as a real message.</p>
+  {% if properties %}
+  <div class="row">
+    <div>
+      <label for="sim-property">Property</label>
+      <select id="sim-property" name="property_id" required>
+        {% for p in properties %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="sim-phone">Made-up guest phone</label>
+      <input id="sim-phone" name="phone" value="355000000900" inputmode="numeric" required maxlength="21">
+    </div>
+  </div>
+  <label for="sim-text">Guest message</label>
+  <textarea id="sim-text" name="text" required maxlength="2000"></textarea>
+  <p><button type="submit">Send as the guest</button></p>
+  {% else %}<p>Add a property first.</p>{% endif %}
+</form>
+{% endblock %}
