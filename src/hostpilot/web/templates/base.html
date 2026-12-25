@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Overview{% endblock %} · Host autopilot</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <strong>Host autopilot</strong>
+    <nav aria-label="Main">
+      {% for path, label in [("/", "Overview"), ("/bookings", "Bookings"), ("/properties", "Properties"), ("/invoices", "Invoices"), ("/income", "Income"), ("/messages", "Messages")] %}
+      {% set here = request.url.path == path or (path != "/" and request.url.path.startswith(path)) %}
+      <a href="{{ path }}"{% if here %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  <main id="main">
+    {% if error %}<p class="note bad" role="alert">{{ error }}</p>{% endif %}
+    {% if notice %}<p class="note good" role="status">{{ notice }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
