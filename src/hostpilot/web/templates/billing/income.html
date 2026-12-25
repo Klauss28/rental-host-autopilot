@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Income{% endblock %}
+{% block content %}
+<h1>Income</h1>
+<p class="note warn">Check the tax rules with your accountant before you use this.</p>
+
+{% if not hosts %}
+<p>There is no host yet. <a href="/properties">Add a property</a> first.</p>
+{% else %}
+<form method="get" action="/income" class="box">
+  <div class="row">
+    <div>
+      <label for="host">Host</label>
+      <select id="host" name="host">
+        {% for h in hosts %}<option value="{{ h.id }}"{% if h.id == chosen.id %} selected{% endif %}>{{ h.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="year">Year</label>
+      <select id="year" name="year">
+        {% for y in years %}<option value="{{ y }}"{% if y == year %} selected{% endif %}>{{ y }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><button type="submit">Show</button></div>
+  </div>
+</form>
+
+<h2>{{ chosen.name }}, {{ year }}</h2>
+
+{% if sheet.missing %}
+<section class="note bad" role="alert" aria-labelledby="missing-title">
+  <h3 id="missing-title">{{ sheet.missing|length }} stay{{ "" if sheet.missing|length == 1 else "s" }} not counted</h3>
+  <p>The totals below are too low until these have a price (and an exchange rate for EUR):</p>
+  <ul>
+  {% for m in sheet.missing %}
+    <li><a href="/bookings/{{ m.booking_id }}">{{ m.guest or "No guest name" }}, {{ m.property_name }}, {{ m.check_in|day }} to {{ m.check_out|day }}</a>: {{ m.reason }}</li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if sheet.rows %}
+<div class="scroll"><table>
+  <caption class="soft">Stays that count, by the day the money counts</caption>
+  <thead><tr><th>Date</th><th>Property</th><th>Guest</th><th class="num">Gross</th><th class="num">Commission</th><th class="num">Net</th><th class="num">Running net</th></tr></thead>
+  <tbody>
+  {% for r in sheet.rows %}
+    <tr>
+      <td>{{ r.day|day }}{% if r.expected %} <span class="tag warn">expected date</span>{% endif %}</td>
+      <td>{{ r.property_name }}</td>
+      <td><a href="/bookings/{{ r.booking_id }}">{{ r.guest or "No guest name" }}</a>{% if r.note %}<br><small class="soft">{{ r.note }}</small>{% endif %}</td>
+      <td class="num">{{ r.gross|money }}</td><td class="num">{{ r.commission|money }}</td><td class="num">{{ r.net|money }}</td><td class="num">{{ r.running_net|money }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<h2>Per month</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Month</th><th class="num">Stays</th><th class="num">Gross</th><th class="num">Commission</th><th class="num">Net</th><th class="num">Running net</th></tr></thead>
+  <tbody>
+  {% for m in sheet.months %}
+    <tr><td>{{ m.month }}</td><td class="num">{{ m.stays }}</td><td class="num">{{ m.gross|money }}</td><td class="num">{{ m.commission|money }}</td><td class="num">{{ m.net|money }}</td><td class="num">{{ m.running_net|money }}</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><td colspan="2">Year</td><td class="num">{{ sheet.gross|money }}</td><td class="num">{{ sheet.commission|money }}</td><td class="num">{{ sheet.net|money }}</td><td></td></tr></tfoot>
+</table></div>
+{% else %}
+<p>No stay counts in {{ year }} yet.</p>
+{% endif %}
+
+{% if sheet.is_individual %}
+<section class="card" aria-labelledby="diva">
+  <h2 id="diva">DIVA tax return</h2>
+  <p>Estimated DIVA tax: <b>{{ sheet.diva_estimate|money }}</b>. This is an estimate: {{ diva_rate }}% of the income after commission. It is not the amount to declare.</p>
+  <p>You have to file when the yearly income is above {{ declaration_line|money }}.
+  {% if sheet.over_declaration_line %}This year you are <b>above</b> that line.{% else %}This year you are below that line.{% endif %}</p>
+  <p>The return for {{ year }} is due on {{ sheet.diva_due.isoformat()|day }}.</p>
+</section>
+{% else %}
+<section class="card" aria-labelledby="vat">
+  <h2 id="vat">Turnover and the VAT threshold</h2>
+  <p>Gross turnover in {{ year }}: <b>{{ sheet.gross|money }}</b>. Threshold for VAT registration in {{ year }}: {{ sheet.vat_threshold|money }}.
+  {% if sheet.vat_threshold_reached %}The turnover is <b>above</b> the threshold.{% else %}The turnover is below the threshold.{% endif %}</p>
+</section>
+{% endif %}
+
+<p>
+  <a class="button plain" href="/income/export.csv?host={{ chosen.id }}&amp;year={{ year }}">Download CSV</a>
+  <a class="button plain" href="/income/export.xlsx?host={{ chosen.id }}&amp;year={{ year }}">Download Excel</a>
+</p>
+{% endif %}
+{% endblock %}

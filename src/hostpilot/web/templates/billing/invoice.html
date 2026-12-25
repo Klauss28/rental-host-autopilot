@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ invoice.id }}{% endblock %}
+{% block content %}
+<p><a href="/invoices">All invoices</a></p>
+<h1>Invoice {{ invoice.id }} <span class="tag {% if invoice.status == 'sent' %}good{% elif invoice.status in ('failed', 'unknown') %}bad{% else %}warn{% endif %}">{{ labels[invoice.status] }}</span></h1>
+<p class="note warn">Check the tax rules with your accountant before you use this.</p>
+
+{% if is_test or (provider == "fake" and invoice.status in ("draft", "approved", "failed")) %}
+<p class="note warn" role="note"><b>Test mode.</b> This is not a fiscal invoice. Nothing is sent to a provider or to the tax office{% if invoice.fiscal_ref %}; the reference {{ invoice.fiscal_ref }} is made up{% endif %}.</p>
+{% elif provider == "unavailable" and invoice.status == "approved" %}
+<p class="note bad">The invoice provider is not set up correctly, so this cannot be sent. Check HOSTPILOT_PROVIDER, EASYPOS_TOKEN and EASYPOS_APP.</p>
+{% endif %}
+
+{% if fresh and fresh.stale %}
+  {% if fresh.reason %}
+  <p class="note bad" role="alert">The booking can no longer be invoiced: {{ fresh.reason }} Approving and sending are switched off.</p>
+  {% else %}
+  <p class="note bad" role="alert">The booking changed after this draft was made, so the lines below are out of date. Rebuild the draft, check it again, then approve. Approving and sending are switched off until then.</p>
+  {% endif %}
+{% elif changed_after and changed_after.stale %}
+<p class="note warn">The booking was changed after this invoice was sent or tried. The invoice stays as it is. Correct a sent invoice with the provider or your accountant.</p>
+{% endif %}
+
+<section class="card" aria-labelledby="parties">
+  <h2 id="parties">Seller and stay</h2>
+  <p><b>{{ invoice.host_name }}</b><br>NIPT: {{ invoice.nipt or "-" }}<br>
+  {% if invoice.vat_registered %}Registered for VAT{% else %}Not registered for VAT: 0% on every line{% endif %}</p>
+  <p>Property: {{ invoice.property_name }}<br>
+  Guest: {{ invoice.guest_name or "No guest name" }}<br>
+  Stay: {{ invoice.check_in|day }} to {{ invoice.check_out|day }}<br>
+  <a href="/bookings/{{ invoice.booking_id }}">Open the booking</a></p>
+  {% if invoice.currency == "EUR" %}
+  <p class="soft">The booking price is {{ invoice.room_total_cents|money("EUR") }} for the room, at {{ invoice.rate_to_all }} ALL per EUR. The EUR amount is for reference; the invoice is in ALL.</p>
+  {% endif %}
+  <p>Payment: {{ {"CASH": "Cash", "CARD": "Card", "ACCOUNT": "Bank account", "OTHER": "Other"}[invoice.payment_type] }}</p>
+</section>
+
+<h2>Lines</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">VAT</th><th class="num">Net</th><th class="num">VAT amount</th><th class="num">Total</th></tr></thead>
+  <tbody>
+  {% for line in lines %}
+    <tr>
+      <td>{{ line.description }}</td><td class="num">{{ line.quantity }}</td><td class="num">{{ line.vat_percent }}%</td>
+      <td class="num">{{ line.net_cents|money }}</td><td class="num">{{ line.vat_cents|money }}</td><td class="num">{{ line.gross_cents|money }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><td colspan="5">Total</td><td class="num">{{ invoice.total_cents|money }}</td></tr></tfoot>
+</table></div>
+
+<h2>Per VAT rate</h2>
+<div class="scroll"><table>
+  <thead><tr><th>VAT rate</th><th class="num">Net</th><th class="num">VAT</th><th class="num">Total</th></tr></thead>
+  <tbody>
+  {% for t in rate_totals %}
+    <tr><td>{{ t.vat_percent }}%</td><td class="num">{{ t.net_cents|money }}</td><td class="num">{{ t.vat_cents|money }}</td><td class="num">{{ t.gross_cents|money }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+{% if invoice.status == "sent" %}
+<section class="card" aria-labelledby="done">
+  <h2 id="done">Sent</h2>
+  <p>Fiscal reference: <b>{{ invoice.fiscal_ref }}</b>{% if invoice.provider == "manual" %} (typed by you after checking with the provider){% endif %}</p>
+  <p class="soft">An invoice that was sent never changes.</p>
+</section>
+{% endif %}
+
+{% if invoice.status == "failed" %}
+<section class="card" aria-labelledby="refused">
+  <h2 id="refused">The provider refused it</h2>
+  <p>{{ invoice.error }}</p>
+  <p>Nothing was registered. Fix the cause, build the draft again and send it once more; it keeps the same document number, so it cannot be registered twice.</p>
+</section>
+{% endif %}
+
+{% if invoice.status == "sending" and not needs_check %}
+<section class="card" aria-labelledby="progress">
+  <h2 id="progress">Sending now</h2>
+  <p>A send is in progress. Reload this page in a moment. Do not send it again.</p>
+</section>
+{% endif %}
+
+{% if needs_check %}
+<section class="card" aria-labelledby="check">
+  <h2 id="check">Check with the provider</h2>
+  <p>{% if invoice.status == "sending" %}The program stopped while this invoice was being sent.{% else %}{{ invoice.error }}{% endif %}
+  It may or may not have been registered, so it will <b>not</b> be sent again by itself. Look the document {{ invoice.doc_id }} up with the provider, then tell the app what you found.</p>
+  <form method="post" action="/invoices/{{ invoice.id }}/reference" class="box">
+    <label for="reference">The provider has it. Its fiscal reference:</label>
+    <input id="reference" name="reference" maxlength="100" required autocomplete="off">
+    <p><button type="submit">Record the reference</button></p>
+  </form>
+  <form method="post" action="/invoices/{{ invoice.id }}/not-sent" class="box">
+    <p>The provider has no such document:</p>
+    <button type="submit" class="danger">Mark as not sent</button>
+  </form>
+</section>
+{% endif %}
+
+{% if invoice.status in ("draft", "approved", "failed") %}
+<h2>What next</h2>
+{% if invoice.status == "draft" %}
+  <form method="post" action="/invoices/{{ invoice.id }}/approve" class="inline">
+    <button type="submit"{% if fresh and fresh.stale %} disabled{% endif %}>Approve</button>
+  </form>
+{% elif invoice.status == "approved" %}
+  <form method="post" action="/invoices/{{ invoice.id }}/send" class="inline">
+    <button type="submit"{% if fresh and fresh.stale %} disabled{% endif %}>{% if provider == "fake" %}Send as a test{% else %}Send to the provider{% endif %}</button>
+  </form>
+{% endif %}
+{% if invoice.status in ("approved", "failed") %}
+  <form method="post" action="/invoices/{{ invoice.id }}/draft" class="inline">
+    <button type="submit" class="plain">Back to draft</button>
+  </form>
+{% endif %}
+{% if invoice.status in ("draft", "failed") %}
+  <form method="post" action="/invoices/{{ invoice.id }}/rebuild" class="box">
+    <h3>Build the lines again from the booking</h3>
+    <label for="payment_type">How did the guest pay?</label>
+    <select id="payment_type" name="payment_type">
+      {% for kind, label in [("CASH", "Cash"), ("CARD", "Card"), ("ACCOUNT", "Bank account"), ("OTHER", "Other")] %}
+      <option value="{{ kind }}"{% if kind == invoice.payment_type %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <p><button type="submit" class="plain">Rebuild the draft</button></p>
+  </form>
+{% endif %}
+{% endif %}
+{% endblock %}
