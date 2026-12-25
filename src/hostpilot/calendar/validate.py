@@ -69,6 +69,8 @@ def host(name: str, tax_mode: str, nipt: str, vat_registered: bool) -> dict:
     if tax_mode not in TAX_MODES:
         raise FormError("Choose individual or business.")
     if tax_mode == "individual":
+        if vat_registered:
+            raise FormError("An individual cannot be registered for VAT. Choose business.")
         return {"name": name, "tax_mode": tax_mode, "nipt": None, "vat_registered": 0}
     nipt = nipt.strip().upper()
     if not _NIPT.fullmatch(nipt):

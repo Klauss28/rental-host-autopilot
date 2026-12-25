@@ -84,18 +84,25 @@ def test_add_host_then_property_with_redirects(client, db):
     assert "Property added" in page.text and "Demo room" in page.text
 
 
-def test_individual_host_drops_nipt_and_vat(client, db):
+def test_individual_host_drops_nipt(client, db):
     client.post(
         "/hosts",
         data={
             "name": "Demo Mira",
             "tax_mode": "individual",
             "nipt": "L00000000X",
-            "vat_registered": "1",
         },
     )
     host = one(db, "SELECT * FROM hosts")
     assert host["nipt"] is None and host["vat_registered"] == 0
+
+
+def test_individual_cannot_be_vat_registered(client, db):
+    response = client.post(
+        "/hosts", data={"name": "Demo Mira", "tax_mode": "individual", "vat_registered": "1"}
+    )
+    assert response.status_code == 422 and "cannot be registered for VAT" in response.text
+    assert one(db, "SELECT COUNT(*) FROM hosts")[0] == 0
 
 
 def test_bad_host_shows_the_form_again_with_what_was_typed(client, db):
@@ -656,3 +663,85 @@ def test_booking_and_property_pages_are_clean_too(client, db, prop):
         assert ids <= set(re.findall(r'<label[^>]*\sfor="([^"]+)"', text))
         controls = re.findall(r"<(?:input|select|textarea)(?![^>]*type=\"hidden\")[^>]*>", text)
         assert all(" id=" in tag for tag in controls)
+
+
+# ---------------------------------------------------------------- editing a host
+
+
+def test_edit_host_to_business(client, db, prop):
+    response = client.post(
+        "/hosts/1",
+        data={
+            "name": "Demo Renamed",
+            "tax_mode": "business",
+            "nipt": "k12345678a",
+            "vat_registered": "1",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    host = one(db, "SELECT * FROM hosts")
+    assert tuple(host)[1:] == ("Demo Renamed", "business", "K12345678A", 1)
+    page = client.get(response.headers["location"])
+    assert "Host saved." in page.text and "must be checked" not in page.text
+
+
+def test_edit_host_back_to_individual_clears_nipt_and_vat(client, db, prop):
+    client.post("/hosts/1", data={"name": "H", "tax_mode": "business", "nipt": "K12345678A"})
+    client.post("/hosts/1", data={"name": "H", "tax_mode": "individual", "nipt": "K12345678A"})
+    host = one(db, "SELECT * FROM hosts")
+    assert (host["tax_mode"], host["nipt"], host["vat_registered"]) == ("individual", None, 0)
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"name": "", "tax_mode": "individual"},
+        {"name": "X", "tax_mode": "business", "nipt": "bad"},
+        {"name": "X", "tax_mode": "individual", "vat_registered": "1"},
+        {"name": "X", "tax_mode": "company"},
+    ],
+)
+def test_bad_host_edit_is_refused_and_keeps_typing(client, db, prop, data):
+    response = client.post("/hosts/1", data=data | {"nipt": data.get("nipt", "") or "TYPED"})
+    assert response.status_code == 422
+    assert "TYPED" in response.text or "bad" in response.text
+    assert one(db, "SELECT name, tax_mode FROM hosts")[:] == ("Demo host", "individual")
+
+
+def test_edit_host_unknown(client):
+    assert client.get("/hosts/9").status_code == 404
+    assert client.post("/hosts/9", data={"name": "X", "tax_mode": "individual"}).status_code == 404
+
+
+@pytest.mark.parametrize("what", ["invoice", "priced_stay", "nothing", "unpriced_stay"])
+def test_changing_the_kind_of_host_warns_when_money_exists(client, db, prop, what):
+    if what != "nothing":
+        booking = add_booking(db, prop, room_total_cents=None if what == "unpriced_stay" else 10000)
+    if what == "invoice":
+        with db:
+            db.execute(
+                """INSERT INTO invoices (booking_id, status, doc_id, payment_type, total_cents,
+                   created_at) VALUES (?, 'draft', 'd1', 'CASH', 1, '2026-12-26T10:00:00')""",
+                (booking,),
+            )
+    page = client.post(
+        "/hosts/1",
+        data={"name": "Demo host", "tax_mode": "business", "nipt": "K12345678A"},
+        follow_redirects=True,
+    )
+    warned = "Existing invoices stay as they are and must be checked" in page.text
+    assert warned is (what in ("invoice", "priced_stay"))
+    assert warned is False or "every year" in page.text
+
+
+def test_renaming_a_host_does_not_warn(client, db, prop):
+    add_booking(db, prop, room_total_cents=10000)
+    page = client.post(
+        "/hosts/1", data={"name": "Demo other", "tax_mode": "individual"}, follow_redirects=True
+    )
+    assert "Host saved." in page.text and "must be checked" not in page.text
+
+
+def test_properties_page_links_to_host_edit(client, db, prop):
+    assert 'href="/hosts/1"' in client.get("/properties").text
