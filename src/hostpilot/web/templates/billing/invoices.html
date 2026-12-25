@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+<h1>Invoices</h1>
+<p class="note warn">Check the tax rules with your accountant before you use this.</p>
+{% if provider == "fake" %}
+<p class="note warn">Test mode: invoices are not sent to any provider and are not fiscal invoices. The reference starts with TEST-.</p>
+{% elif provider == "unavailable" %}
+<p class="note bad">The invoice provider is not set up correctly. Check HOSTPILOT_PROVIDER, EASYPOS_TOKEN and EASYPOS_APP.</p>
+{% endif %}
+
+{% if focus is not none %}
+<section class="card" aria-labelledby="focus-title">
+  <h2 id="focus-title">Booking {{ focus }}</h2>
+  {% if focus_invoice %}
+    <p>This booking already has an invoice: <a href="/invoices/{{ focus_invoice.id }}">open it</a>.</p>
+  {% elif focus_total is not none %}
+    <p>An invoice of <b>{{ focus_total|money }}</b> can be drafted. You read and approve it before anything is sent.</p>
+    <form method="post" action="/invoices">
+      <input type="hidden" name="booking_id" value="{{ focus }}">
+      <label for="payment_type">How did the guest pay?</label>
+      <select id="payment_type" name="payment_type">
+        {% for kind, label in [("CASH", "Cash"), ("CARD", "Card"), ("ACCOUNT", "Bank account"), ("OTHER", "Other")] %}
+        <option value="{{ kind }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+      <p><button type="submit">Draft the invoice</button></p>
+    </form>
+  {% else %}
+    <p>No draft is possible. {{ focus_reason }}</p>
+    <p><a href="/bookings/{{ focus }}">Open the booking</a></p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% for state, rows in groups %}
+  {% if rows %}
+  <h2>{{ labels[state] }}</h2>
+  <div class="scroll"><table>
+    <caption class="soft">{{ labels[state] }}: {{ rows|length }}</caption>
+    <thead><tr><th>Guest</th><th>Property</th><th>Stay</th><th class="num">Total</th><th>Reference</th><th><span>Invoice</span></th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.guest_name or "No guest name" }}</td>
+        <td>{{ row.property_name }}</td>
+        <td>{{ row.check_in|day }} to {{ row.check_out|day }}</td>
+        <td class="num">{{ row.total_cents|money }}</td>
+        <td>{{ row.fiscal_ref or "-" }}{% if row.provider == "fake" %} <span class="tag warn">test</span>{% endif %}</td>
+        <td><a href="/invoices/{{ row.id }}">Open invoice {{ row.id }}</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+{% endfor %}
+
+<h2>Stays ready for a draft</h2>
+{% if ready %}
+<div class="scroll"><table>
+  <thead><tr><th>Guest</th><th>Property</th><th>Stay</th><th class="num">Draft total</th><th>Draft</th></tr></thead>
+  <tbody>
+  {% for item in ready %}
+    <tr>
+      <td>{{ item.booking.guest_name or "No guest name" }}</td>
+      <td>{{ item.booking.property_name }}</td>
+      <td>{{ item.booking.check_in|day }} to {{ item.booking.check_out|day }}</td>
+      <td class="num">{{ item.total_cents|money }}</td>
+      <td><a href="/invoices?booking={{ item.booking.id }}">Review and draft</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p>No stay is waiting for a draft.</p>{% endif %}
+
+<h2>Stays that cannot have a draft yet</h2>
+{% if blocked %}
+<div class="scroll"><table>
+  <thead><tr><th>Guest</th><th>Property</th><th>Stay</th><th>Why not</th><th>Booking</th></tr></thead>
+  <tbody>
+  {% for item in blocked %}
+    <tr>
+      <td>{{ item.booking.guest_name or "No guest name" }}</td>
+      <td>{{ item.booking.property_name }}</td>
+      <td>{{ item.booking.check_in|day }} to {{ item.booking.check_out|day }}</td>
+      <td>{{ item.reason }}</td>
+      <td><a href="/bookings/{{ item.booking.id }}">Open booking {{ item.booking.id }}</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p>Nothing is stuck.</p>{% endif %}
+
+{% if individuals %}
+<p class="soft">Individual hosts ({{ individuals|join(", ") }}) get no fiscal invoice. A person without a NIPT files the DIVA return; see <a href="/income">Income</a>.</p>
+{% endif %}
+{% endblock %}
