@@ -63,7 +63,7 @@ Sources, read 2026-12-26. All are secondary; an accountant has to confirm them b
 - Prices include VAT. Net = gross / (1 + rate), rounded half up; VAT = gross - net, per line. The invoice shows a total per VAT rate.
 - The invoice is in ALL. A EUR stay needs an exchange rate, typed by the host. Without it there is no draft. The original EUR amount is shown for reference only.
 - No draft for: an individual host, a block, a booking not yet confirmed as a stay, a cancelled booking, a booking without a price.
-- One live invoice per booking. A draft can be rebuilt after the booking changed. An approved or sent invoice never changes; correcting a sent one is done with the provider or an accountant.
+- One live invoice per booking. A draft can be rebuilt after the booking changed. An approved one can go back to draft until it is sent. If the provider clearly refused it, nothing was registered, so it can also go back to draft and be sent again under the same document ID. Once it is sent, or the answer is unclear, it never changes; correcting a sent one is done with the provider or an accountant.
 
 ### Income sheet
 
