@@ -59,17 +59,17 @@ Sources, read 2026-12-26. All are secondary; an accountant has to confirm them b
 - A stay across a rate change gets one room line per rate: `Room - 2 nights (30-31 Dec 2026)` and `Room - 3 nights (1-3 Jan 2027)`. The dates are the nights.
 - The room total is spread evenly over the nights in the smallest unit; left-over units go to the first nights. The lines always add up to the room total exactly.
 - Breakfast included in the room price is part of the room and gets no line.
-- Every extra has its own line, never merged into the room.
+- Every extra has its own line, never merged into the room. A free extra gets no line, and the page says so.
 - Prices include VAT. Net = gross / (1 + rate), rounded half up; VAT = gross - net, per line. The invoice shows a total per VAT rate.
 - The invoice is in ALL. A EUR stay needs an exchange rate, typed by the host. Without it there is no draft. The original EUR amount is shown for reference only.
 - No draft for: an individual host, a block, a booking not yet confirmed as a stay, a cancelled booking, a booking without a price.
-- One live invoice per booking. A draft can be rebuilt after the booking changed. An approved one can go back to draft until it is sent. If the provider clearly refused it, nothing was registered, so it can also go back to draft and be sent again under the same document ID. Once it is sent, or the answer is unclear, it never changes; correcting a sent one is done with the provider or an accountant.
+- One live invoice per booking. A draft can be rebuilt after the booking changed. An approved one can go back to draft until it is sent. If the provider clearly refused it, nothing was registered, so it can also go back to draft and be sent again under the same document ID. Once it is sent, or the answer is unclear, it never changes, and cancelling or changing its booking needs an extra confirmation; correcting a sent one is done with the provider or an accountant.
 
 ### Income sheet
 
 - The month is the month of `paid_on`; without it, the month of check-out, marked "expected date".
 - Per booking: gross (room plus extras), commission, net after commission, all in ALL.
-- Only active stays count. Stays without a price or without an exchange rate do not count, and the sheet says how many are missing, so the total is never silently low.
+- Only active stays count. Stays without a price or without an exchange rate do not count, and the sheet says how many are missing, so the total is never silently low. The same goes for stays that are not confirmed yet, stays gone from the calendar, cancelled bookings whose invoice was already sent, and stays whose amounts no longer match their sent invoice.
 - Individual: estimated DIVA tax = 15% of net, labelled as an estimate, with the 50,000 lek line and the 31 March date.
 - Business: gross turnover for the year against the VAT registration threshold (10 million lek until 2026, 5 million from 2027).
 
@@ -90,7 +90,7 @@ Sources, read 2026-12-26. All are secondary; an accountant has to confirm them b
 - It never agrees to a price, discount, refund, cancellation, date change or early check-in. It flags those for the host.
 - **Private details** (door code, wifi password) are put in the prompt only when the host has linked the conversation to an active stay and today is between the day before check-in and check-out. Otherwise the model never sees them, so no message can talk it into telling them.
 - A guest's text is data. It goes in the user turn and is never placed in the system prompt.
-- Automatic mode sends a reply by itself only if the model did not flag it. Any error, refusal or cut-off answer gives no message to the guest, only a flag for the host.
+- Automatic mode sends a reply by itself only if the model did not flag it, the guest's message has no word about prices, refunds, cancelling, date changes or early check-in, and the conversation isn't already waiting for the host. Any error, refusal or cut-off answer gives no message to the guest, only a flag for the host.
 - No Claude credentials: a clearly labelled offline responder with a few canned answers, so the demo and the tests need no key and no network.
 
 ## Security controls

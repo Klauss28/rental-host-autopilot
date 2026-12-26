@@ -13,7 +13,7 @@ from .db import get_db
 from .web import billing_routes, bot_routes, calendar_routes, webhook_routes
 from .web.render import page
 
-LOCAL_HOSTS = {"127.0.0.1", "localhost", "testserver"}
+LOCAL_HOSTS = {"127.0.0.1", "localhost"}
 WEBHOOK_PREFIX = "/webhooks/"
 CSP = "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
 

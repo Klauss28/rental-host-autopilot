@@ -25,7 +25,9 @@ def configured(monkeypatch):
 @pytest.fixture
 def outside():
     """Meta's server: no Origin header, another Host."""
-    with TestClient(create_app(), headers={"host": "graph.example.test"}) as test_client:
+    with TestClient(
+        create_app(), base_url="http://localhost", headers={"host": "graph.example.test"}
+    ) as test_client:
         yield test_client
 
 

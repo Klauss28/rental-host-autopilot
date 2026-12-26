@@ -18,7 +18,7 @@ def test_other_host_header_is_refused(client):
     assert client.get("/", headers={"host": "evil.example"}).status_code == 403
 
 
-@pytest.mark.parametrize("origin", ["https://evil.example", "http://testserver:9999", "null", ""])
+@pytest.mark.parametrize("origin", ["https://evil.example", "http://localhost:9999", "null", ""])
 def test_changing_request_from_elsewhere_is_refused(client, origin):
     assert client.post("/", headers={"origin": origin}).status_code == 403
 
