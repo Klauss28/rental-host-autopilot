@@ -13,6 +13,7 @@ every dispatch and updates it at the end of every run.
 
 | Script | Drives | Type | Last exercised |
 | ------ | ------ | ---- | -------------- |
+| scripts/run_all.py | starts two servers with throwaway databases and runs the four scripts below, the unit tests and lint; used by the `verify` skill | runner | 2026-12-26 |
 | scripts/qa_lib.py | HTTP client, independent money oracle, result log used by all scripts | helper | 2026-12-26 |
 | scripts/host_path.py | hosts, iCal import, prices, extras, invoices, locked rules, income, Excel, clashes (135 checks; needs an empty DB) | HTTP + SQLite | 2026-12-26 |
 | scripts/bot_probe.py | simulator and offline responder, draft and automatic mode (54 checks) | HTTP + SQLite | 2026-12-26 |

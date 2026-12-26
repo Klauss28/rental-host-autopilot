@@ -25,6 +25,7 @@ A dashboard that runs on the host's own computer, for people in Albania who let 
 ## Branch and PR conventions
 
 - **Trunk:** main
+- **Before any work:** pull first (`git fetch --all --prune`, `git pull --ff-only`), then look at the newest remote branches and open pull requests: changes may have been made elsewhere, for example in a cloud session. An agent with a `Base commit:` in its brief stays on that commit.
 - **Branch pattern:** `feature/<short-description>`
 - **Pull requests:** one for the whole project for the first version; later one per task
 - **PR tool:** gh. The repository may be public, so no real data, secrets or private notes go in it.
@@ -57,6 +58,8 @@ python -m venv .venv
 - **Prerequisites:** none. The bot answers offline and the invoice provider is a fake unless environment variables say otherwise (`.env.example`).
 
 ## Verification commands
+
+The whole thing end to end: the `verify` skill, `.claude/skills/verify/SKILL.md`, which runs `.claude/qa/scripts/run_all.py`.
 
 ```sh
 .venv/Scripts/python -m pytest -q

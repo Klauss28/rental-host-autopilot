@@ -38,4 +38,10 @@ Set as environment variables; `.env.example` lists them all. The file is a list 
 .venv\Scripts\python -m ruff check .
 ```
 
+To test the whole app, with servers and databases of its own (about a minute):
+
+```powershell
+.venv\Scripts\python .claude\qa\scripts\run_all.py
+```
+
 The rules, their sources and the open questions are in [docs/design/first-version](docs/design/first-version/README.md).
