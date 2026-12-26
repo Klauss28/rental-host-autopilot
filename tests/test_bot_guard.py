@@ -32,12 +32,33 @@ ASKS = [
     "Possiamo cambiare data?",
     "Quanto costa una notte in più?",
     "Possiamo spostare la prenotazione?",
+    "How much is it?",
+    "Sa kushton nata?",
+    "Sa bën një natë?",
+    "Quanto viene una notte?",
+    "Can we check in at 11am?",
+    "Possiamo fare il check-in alle 11?",
+    "A mund të vijmë në orën 11?",
+    "Can we stay one more night?",
+    "Can we arrive a day before?",
+    "We would like to leave a day later",
+    "Posso arrivare un giorno prima?",
+    "Mund të vijmë një ditë më parë?",
+    "Can we switch to next week?",
+    "Vorremmo cambiare settimana",
+    "Could you give us a better rate?",
+    "Is there a deal for 7 nights?",
+    "Is there a surcharge?",
 ]
 HARMLESS = [
     "What time is check-out?",
     "A ka parkim afër?",
     "Buongiorno, c'è un supermercato vicino?",
     "Thank you, see you tomorrow!",
+    "What time is check-in?",
+    "A che ora è il check-in?",
+    "Në çfarë ore është check-in?",
+    "What is the wifi password?",
 ]
 
 

@@ -13,6 +13,21 @@ REASON = (
 # Normalised words (no accents, lower case). A word of the list may start a word of the text.
 WORDS = (
     # English
+    "how much",
+    "rate",
+    "deal",
+    "surcharge",
+    "supplement",
+    "more night",
+    "another night",
+    "additional night",
+    "day later",
+    "day earlier",
+    "days earlier",
+    "days later",
+    "day before",
+    "switch",
+    "change to",
     "discount",
     "refund",
     "cancel",
@@ -56,6 +71,17 @@ WORDS = (
     "other dates",
     "different date",
     # Italian
+    "quanto vien",
+    "offerta",
+    "settimana",
+    "un giorno prima",
+    "giorni prima",
+    "giorno dopo",
+    "giorni dopo",
+    "giorno in piu",
+    "giorni in piu",
+    "altra notte",
+    "altre date",
     "sconto",
     "scontar",
     "rimbors",
@@ -101,6 +127,16 @@ WORDS = (
     "notte in piu",
     "notti in piu",
     # Albanian
+    "sa ben",
+    "kushto",
+    "oferte",
+    "shtese",
+    "dite me pare",
+    "dite me shume",
+    "nate me shume",
+    "net me shume",
+    "jave tjeter",
+    "data te tjera",
     "zbritje",
     "zbrit",
     "ulje",
@@ -146,6 +182,11 @@ WORDS = (
     "ndrysh",
 )
 
+# A clock time next to arriving or leaving asks for an exception ("check in at 11am").
+CLOCK_TIME = re.compile(
+    r"\b(?:check.?in|check.?out|arriv|partir|leave|vijm|vij|arrij|largohe|nisem)[^?!]{0,40}?\b\d{1,2}(?!\d)"
+)
+
 
 def normalise(text: str) -> str:
     plain = unicodedata.normalize("NFKD", text.lower())
@@ -159,4 +200,5 @@ def mentions(plain: str, words: tuple[str, ...]) -> bool:
 
 
 def needs_owner(text: str) -> bool:
-    return mentions(normalise(text), WORDS)
+    plain = normalise(text)
+    return mentions(plain, WORDS) or bool(CLOCK_TIME.search(plain))
