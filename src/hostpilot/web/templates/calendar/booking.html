@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "calendar/_booking_fields.html" import money_fields %}
+{% from "calendar/_invoice_box.html" import invoice_box %}
 {% block title %}Booking{% endblock %}
 {% block content %}
 <p><a href="/bookings">All bookings</a></p>
@@ -18,8 +19,8 @@
 {% if b.kind == "unconfirmed" and b.status == "active" %}
 <div class="note warn" role="group" aria-label="Stay or block">
   <p>Booking.com uses the same text for a real booking and for a day you closed. Which is this?</p>
-  <form class="inline" method="post" action="/bookings/{{ b.id }}/kind"><input type="hidden" name="kind" value="stay"><button type="submit">It is a stay</button></form>
-  <form class="inline" method="post" action="/bookings/{{ b.id }}/kind"><input type="hidden" name="kind" value="block"><button type="submit" class="plain">It is a block (nobody stays)</button></form>
+  <form class="inline" method="post" action="/bookings/{{ b.id }}/kind"><input type="hidden" name="kind" value="stay">{{ invoice_box(locked, "k1") }}<button type="submit">It is a stay</button></form>
+  <form class="inline" method="post" action="/bookings/{{ b.id }}/kind"><input type="hidden" name="kind" value="block">{{ invoice_box(locked, "k2") }}<button type="submit" class="plain">It is a block (nobody stays)</button></form>
 </div>
 {% endif %}
 {% if clash_rows %}
@@ -44,6 +45,8 @@
   </div>
   {% endif %}
   {{ money_fields(values, currencies) }}
+  <p class="soft">Guest name, notes, commission and paid date can always be changed. Currency, room total, exchange rate and dates change the invoice.</p>
+  {{ invoice_box(locked, "edit") }}
   <p><button type="submit">Save</button></p>
 </form>
 
@@ -57,7 +60,7 @@
     <tr>
       <td>{{ e.service_date|day }}</td><td>{{ extra_kinds[e.kind] }}</td><td>{{ e.description }}</td>
       <td class="num">{{ e.quantity }}</td><td class="num">{{ e.unit_price_cents|money(b.currency) }}</td>
-      <td><form class="inline" method="post" action="/bookings/{{ b.id }}/extras/{{ e.id }}/delete"><button type="submit" class="danger" aria-label="Delete {{ e.description }}">Delete</button></form></td>
+      <td><form class="inline" method="post" action="/bookings/{{ b.id }}/extras/{{ e.id }}/delete">{{ invoice_box(locked, "del" ~ e.id) }}<button type="submit" class="danger" aria-label="Delete {{ e.description }}">Delete</button></form></td>
     </tr>
   {% endfor %}
   </tbody>
@@ -78,6 +81,7 @@
     <div><label for="x-date">Date</label><input id="x-date" name="service_date" type="date" value="{{ extra_values.get('service_date', '') }}" aria-describedby="x-date-help" required></div>
   </div>
   <p><small id="x-date-help">A day of the stay. The check-out day is allowed.</small></p>
+  {{ invoice_box(locked, "extra") }}
   <p><button type="submit">Add the extra</button></p>
 </form>
 
@@ -85,17 +89,17 @@
 <div class="card">
   {% if b.kind != "unconfirmed" %}
   <form class="inline" method="post" action="/bookings/{{ b.id }}/kind">
-    {% if b.kind == "stay" %}<input type="hidden" name="kind" value="block"><button type="submit" class="plain">Mark as a block (nobody stays)</button>
-    {% else %}<input type="hidden" name="kind" value="stay"><button type="submit" class="plain">Mark as a stay</button>{% endif %}
+    {% if b.kind == "stay" %}<input type="hidden" name="kind" value="block">{{ invoice_box(locked, "k3") }}<button type="submit" class="plain">Mark as a block (nobody stays)</button>
+    {% else %}<input type="hidden" name="kind" value="stay">{{ invoice_box(locked, "k4") }}<button type="submit" class="plain">Mark as a stay</button>{% endif %}
   </form>
   {% endif %}
   {% if b.status == "cancelled" %}
-  <form class="inline" method="post" action="/bookings/{{ b.id }}/restore"><button type="submit">Restore the booking</button></form>
+  <form class="inline" method="post" action="/bookings/{{ b.id }}/restore">{{ invoice_box(locked, "r1") }}<button type="submit">Restore the booking</button></form>
   {% else %}
-  <form class="inline" method="post" action="/bookings/{{ b.id }}/cancel"><button type="submit" class="danger">Cancel the booking</button></form>
+  <form class="inline" method="post" action="/bookings/{{ b.id }}/cancel">{{ invoice_box(locked, "c1") }}<button type="submit" class="danger">Cancel the booking</button></form>
   {% endif %}
   {% if b.status == "missing" %}
-  <form class="inline" method="post" action="/bookings/{{ b.id }}/restore"><button type="submit" class="plain">Keep it (it is still real)</button></form>
+  <form class="inline" method="post" action="/bookings/{{ b.id }}/restore">{{ invoice_box(locked, "r2") }}<button type="submit" class="plain">Keep it (it is still real)</button></form>
   {% endif %}
   <p class="soft">A cancelled booking is kept, but it has no invoice, no income and no clash. The calendar import never changes a cancellation.</p>
 </div>

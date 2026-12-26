@@ -745,3 +745,175 @@ def test_renaming_a_host_does_not_warn(client, db, prop):
 
 def test_properties_page_links_to_host_edit(client, db, prop):
     assert 'href="/hosts/1"' in client.get("/properties").text
+
+
+# ---------------------------------------------------------------- bookings with an invoice
+
+LOCKED = ["approved", "sending", "sent", "unknown"]
+BOX = "I know this booking already has an invoice"
+
+
+def with_invoice(db, booking, status):
+    with db:
+        db.execute(
+            """INSERT INTO invoices (booking_id, status, doc_id, payment_type, total_cents,
+               created_at) VALUES (?, ?, 'doc-1', 'CASH', 100, '2026-12-26T10:00:00')""",
+            (booking, status),
+        )
+
+
+def locked_booking(db, prop, invoice, **more):
+    booking = add_booking(db, prop, currency="EUR", room_total_cents=10000, **more)
+    with_invoice(db, booking, invoice)
+    return booking
+
+
+def snapshot(db):
+    return [tuple(r) for r in db.execute("SELECT * FROM bookings")], [
+        tuple(r) for r in db.execute("SELECT * FROM extras")
+    ]
+
+
+@pytest.mark.parametrize("status", LOCKED)
+@pytest.mark.parametrize(
+    "action",
+    [
+        ("cancel", {}),
+        ("restore", {}),
+        ("kind", {"kind": "block"}),
+        ("save", {"currency": "ALL", "room_total": "100"}),
+        ("save", {"currency": "EUR", "room_total": "200"}),
+        ("save", {"currency": "EUR", "room_total": "100", "rate_to_all": "96"}),
+        ("extra", {}),
+        ("delete", {}),
+    ],
+    ids=lambda a: a[0] + "-" + "-".join(a[1]),
+)
+def test_locked_invoice_refuses_without_the_box(client, db, prop, status, action):
+    booking = locked_booking(db, prop, status, status="cancelled")
+    with db:
+        db.execute(
+            """INSERT INTO extras (booking_id, kind, description, quantity, unit_price_cents,
+               service_date) VALUES (?, 'minibar', 'Minibar', 1, 100, '2027-01-11')""",
+            (booking,),
+        )
+    before = snapshot(db)
+    name, data = action
+    base = {"guest_name": "Demo Typed", "currency": "EUR", "room_total": "100"}
+    if name == "save":
+        response = client.post(f"/bookings/{booking}", data=base | data)
+        assert "Demo Typed" in response.text  # what was typed is kept
+    elif name == "extra":
+        response = client.post(
+            f"/bookings/{booking}/extras", data=extra_data(description="Kept me")
+        )
+        assert "Kept me" in response.text
+    elif name == "delete":
+        extra = one(db, "SELECT id FROM extras")[0]
+        response = client.post(f"/bookings/{booking}/extras/{extra}/delete")
+    else:
+        response = client.post(f"/bookings/{booking}/{name}", data=data)
+    assert response.status_code == 409
+    assert BOX in response.text and f"invoice state: {status}" in response.text
+    assert snapshot(db) == before
+
+
+@pytest.mark.parametrize("status", LOCKED)
+def test_locked_invoice_allows_the_change_with_the_box(client, db, prop, status):
+    booking = locked_booking(db, prop, status)
+    box = {"confirm_invoice": "yes"}
+    response = client.post(f"/bookings/{booking}/cancel", data=box, follow_redirects=False)
+    assert response.status_code == 303 and one(db, "SELECT status FROM bookings")[0] == "cancelled"
+    page = client.get(response.headers["location"])
+    assert "Correct the invoice with the provider or your accountant" in page.text
+    assert client.post(f"/bookings/{booking}/restore", data=box).status_code == 200
+    client.post(f"/bookings/{booking}/kind", data=box | {"kind": "block"})
+    assert one(db, "SELECT kind FROM bookings")[0] == "block"
+    assert client.post(f"/bookings/{booking}/extras", data=extra_data() | box).status_code == 200
+    extra = one(db, "SELECT id FROM extras")[0]
+    client.post(f"/bookings/{booking}/extras/{extra}/delete", data=box)
+    assert one(db, "SELECT COUNT(*) FROM extras")[0] == 0
+    client.post(f"/bookings/{booking}", data=box | {"currency": "ALL", "room_total": "5"})
+    assert one(db, "SELECT currency, room_total_cents FROM bookings")[:] == ("ALL", 500)
+
+
+@pytest.mark.parametrize("status", LOCKED)
+def test_fields_that_do_not_change_the_invoice_stay_free(client, db, prop, status):
+    booking = locked_booking(db, prop, status)
+    response = client.post(
+        f"/bookings/{booking}",
+        data={
+            "guest_name": "Demo New",
+            "notes": "n",
+            "currency": "EUR",
+            "room_total": "100",
+            "commission": "12",
+            "paid_on": "2027-01-20",
+        },  # same price, new commission and date
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    row = one(db, "SELECT * FROM bookings")
+    assert (row["guest_name"], row["commission_cents"], row["paid_on"]) == (
+        "Demo New",
+        1200,
+        "2027-01-20",
+    )
+    assert "Correct the invoice" not in client.get(response.headers["location"]).text
+
+
+@pytest.mark.parametrize("status", LOCKED)
+def test_dates_of_a_manual_booking_with_a_locked_invoice_need_the_box(client, db, prop, status):
+    booking = locked_booking(db, prop, status, source="manual", uid="m1")
+    data = {"currency": "EUR", "room_total": "100", "check_in": "2027-01-10",
+            "check_out": "2027-01-15"}  # fmt: skip
+    assert client.post(f"/bookings/{booking}", data=data).status_code == 409
+    assert one(db, "SELECT check_out FROM bookings")[0] == "2027-01-14"
+    client.post(f"/bookings/{booking}", data=data | {"confirm_invoice": "yes"})
+    assert one(db, "SELECT check_out FROM bookings")[0] == "2027-01-15"
+
+
+@pytest.mark.parametrize("status", ["draft", "failed"])
+def test_draft_or_failed_invoice_needs_no_box_but_must_be_rebuilt(client, db, prop, status):
+    booking = locked_booking(db, prop, status)
+    page = client.get(f"/bookings/{booking}").text
+    assert BOX not in page
+    response = client.post(f"/bookings/{booking}/cancel", follow_redirects=True)
+    assert "The invoice draft must be rebuilt" in response.text
+    assert one(db, "SELECT status FROM bookings")[0] == "cancelled"
+
+
+def test_no_invoice_means_no_box_and_no_note(client, db, prop):
+    booking = add_booking(db, prop)
+    assert BOX not in client.get(f"/bookings/{booking}").text
+    page = client.post(f"/bookings/{booking}/cancel", follow_redirects=True)
+    assert "rebuilt" not in page.text and "Correct the invoice" not in page.text
+
+
+@pytest.mark.parametrize("status", LOCKED)
+def test_box_and_state_are_shown_on_every_form_when_locked(client, db, prop, status):
+    booking = locked_booking(db, prop, status, kind="unconfirmed")
+    client.post(f"/bookings/{booking}/extras", data=extra_data() | {"confirm_invoice": "yes"})
+    text = client.get(f"/bookings/{booking}").text
+    forms = re.findall(r"<form[^>]*action=\"/bookings/\d+[^\"]*\"[^>]*>.*?</form>", text, re.S)
+    assert forms
+    for form in forms:
+        assert 'name="confirm_invoice"' in form, form[:120]
+    assert text.count(f"invoice state: {status}") == len(forms)
+
+
+def test_the_check_and_the_write_share_one_transaction(client, db, prop, monkeypatch):
+    from hostpilot.web import calendar_routes
+
+    booking = add_booking(db, prop)
+    real = calendar_routes._check_invoice
+    seen = []
+
+    def spy(conn, *args, **kwargs):
+        seen.append(conn.in_transaction)
+        return real(conn, *args, **kwargs)
+
+    monkeypatch.setattr(calendar_routes, "_check_invoice", spy)
+    client.post(f"/bookings/{booking}/cancel")
+    client.post(f"/bookings/{booking}/extras", data=extra_data())
+    assert seen == [True, True]

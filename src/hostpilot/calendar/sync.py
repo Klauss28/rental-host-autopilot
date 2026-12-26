@@ -15,6 +15,9 @@ from .. import config
 from .fetch import FeedFetchError, fetch_feed
 from .ical import CalendarError, Event, ParsedCalendar, parse_calendar
 
+# An invoice in one of these states is already out of the app's hands.
+LOCKED_INVOICE_STATES = ("approved", "sending", "sent", "unknown")
+
 
 @dataclass
 class SyncResult:
@@ -52,7 +55,7 @@ def _count(n: int, one: str, many: str) -> str:
     return f"{n} {one if n == 1 else many}"
 
 
-def _skipped_notes(parsed: ParsedCalendar) -> list[str]:
+def _skipped_notes(parsed: ParsedCalendar, *, applied: bool = True) -> list[str]:
     notes = []
     if parsed.recurring:
         notes.append(
@@ -62,7 +65,11 @@ def _skipped_notes(parsed: ParsedCalendar) -> list[str]:
     if parsed.cancelled:
         notes.append(
             f"{_count(parsed.cancelled, 'cancelled entry was', 'cancelled entries were')} "
-            "left out; if it was already here it is now marked as gone from the calendar."
+            + (
+                "left out; if it was already here it is now marked as gone from the calendar."
+                if applied
+                else "left out."
+            )
         )
     if parsed.unusable:
         notes.append(
@@ -102,7 +109,10 @@ def import_calendar(
         return _failed(db, property_id, source, str(exc), record)
     if not parsed.events:
         reason = " ".join(
-            ["The calendar has no bookings in it, so nothing was changed.", *_skipped_notes(parsed)]
+            [
+                "The calendar has no bookings in it, so nothing was changed.",
+                *_skipped_notes(parsed, applied=False),
+            ]
         )
         return _failed(db, property_id, source, reason, record)
 
@@ -110,6 +120,7 @@ def import_calendar(
     result = SyncResult(ok=True, message="")
     seen = {event.uid for event in parsed.events}
     frozen: list[str] = []
+    vanished: list[str] = []
     changed_kind = 0
     with transaction(db):
         for event in parsed.events:
@@ -124,12 +135,13 @@ def import_calendar(
             returned, dates_changed = _update(db, row, event)
             result.returned += returned
             result.updated += dates_changed
-            if dates_changed and _invoice_is_past_draft(db, row["id"]):
+            if dates_changed and _invoice_is_locked(db, row["id"]):
                 frozen.append(_span(event.check_in.isoformat(), event.check_out.isoformat()))
             if event.kind != "unconfirmed" and row["kind"] not in ("unconfirmed", event.kind):
                 changed_kind += 1
         gone = db.execute(
-            """SELECT id, uid FROM bookings WHERE property_id = ? AND source = ?
+            """SELECT id, uid, check_in, check_out FROM bookings
+               WHERE property_id = ? AND source = ?
                AND status = 'active' AND check_out > ?""",
             (property_id, source, today),
         ).fetchall()
@@ -137,6 +149,8 @@ def import_calendar(
             if row["uid"] not in seen:
                 db.execute("UPDATE bookings SET status = 'missing' WHERE id = ?", (row["id"],))
                 result.gone += 1
+                if _invoice_is_locked(db, row["id"]):
+                    vanished.append(_span(row["check_in"], row["check_out"]))
         if record:
             db.execute(
                 """UPDATE feeds SET last_sync_at = ?, last_error = NULL
@@ -153,6 +167,11 @@ def import_calendar(
         result.warnings.append(
             f"The dates of a booking changed ({span}) and it already has an invoice that was "
             "approved or sent. The invoice was not changed. Check it with your accountant."
+        )
+    for span in vanished:
+        result.warnings.append(
+            f"A booking ({span}) is gone from the calendar and already has an invoice that was "
+            "approved or sent. The invoice was not changed. Check whether it was cancelled."
         )
     if changed_kind:
         result.warnings.append(
@@ -201,11 +220,11 @@ def _update(db: sqlite3.Connection, row: sqlite3.Row, event: Event) -> tuple[int
     return returned, dates_changed
 
 
-def _invoice_is_past_draft(db: sqlite3.Connection, booking_id: int) -> bool:
+def _invoice_is_locked(db: sqlite3.Connection, booking_id: int) -> bool:
     invoice = db.execute(
         "SELECT status FROM invoices WHERE booking_id = ?", (booking_id,)
     ).fetchone()
-    return invoice is not None and invoice["status"] != "draft"
+    return invoice is not None and invoice["status"] in LOCKED_INVOICE_STATES
 
 
 def sync_feed(
