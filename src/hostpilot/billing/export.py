@@ -117,15 +117,23 @@ def sections(sheet: Sheet) -> list[Section]:
             ],
         ]
     summary_rows += [
-        ["Stays not counted (no price or no rate)", len(sheet.missing)],
+        ["Entries not counted", len(sheet.missing)],
         ["Note", ACCOUNTANT_LINE],
     ]
     summary: Section = ("Summary", ["Item", "Value"], summary_rows)
     missing: Section = (
         "Not counted",
-        ["Booking", "Property", "Guest", "Check-in", "Check-out", "Reason"],
+        ["Booking", "Property", "Guest", "Check-in", "Check-out", "Reason", "Page"],
         [
-            [m.booking_id, m.property_name, m.guest, m.check_in, m.check_out, m.reason]
+            [
+                m.booking_id,
+                m.property_name,
+                m.guest,
+                m.check_in,
+                m.check_out,
+                m.reason,
+                f"/bookings/{m.booking_id}",
+            ]
             for m in sheet.missing
         ],
     )
@@ -166,13 +174,13 @@ def to_xlsx(sheet: Sheet) -> bytes:
                 [
                     ILLEGAL_CHARACTERS_RE.sub("", neutralise(cell))
                     if isinstance(cell, str)
-                    else (float(cell) if isinstance(cell, Decimal) else cell)
+                    else cell
                     for cell in row
                 ]
             )
         for line in page.iter_rows(min_row=2):
             for cell in line:
-                if isinstance(cell.value, float):
+                if isinstance(cell.value, Decimal):
                     cell.number_format = "#,##0.00"
     out = io.BytesIO()
     book.save(out)

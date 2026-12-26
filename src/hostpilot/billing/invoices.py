@@ -51,6 +51,7 @@ class RateTotal:
 class Draft:
     booking: sqlite3.Row
     lines: list[Line] = field(default_factory=list)
+    free_extras: list[str] = field(default_factory=list)  # price 0, left out of the lines
 
     @property
     def total_cents(self) -> int:
@@ -206,6 +207,7 @@ def build_draft(db: sqlite3.Connection, booking_id: int) -> Draft:
     currency, rate = row["currency"], row["rate_to_all"]
     registered = bool(row["vat_registered"])
     lines = _room_lines(row, to_all(row["room_total_cents"], currency, rate))
+    free: list[str] = []
     extras = db.execute(
         "SELECT * FROM extras WHERE booking_id = ? ORDER BY service_date, id", (booking_id,)
     ).fetchall()
@@ -213,14 +215,13 @@ def build_draft(db: sqlite3.Connection, booking_id: int) -> Draft:
         label = extra["kind"].replace("_", " ").capitalize()
         description = clean_description(extra["description"], label)
         if extra["unit_price_cents"] == 0:
-            raise NotInvoiceable(
-                f"The extra '{description}' has the price 0. Give it a price or delete it."
-            )
+            free.append(description)
+            continue
         day = _parse_day(extra["service_date"], f"The extra '{description}'")
         percent = tax_rules.extra_rate_percent(extra["kind"], row["certification"], day, registered)
         gross = to_all(extra["unit_price_cents"] * extra["quantity"], currency, rate)
         lines.append(_line(extra["kind"], description, extra["quantity"], percent, gross))
-    return Draft(row, lines)
+    return Draft(row, lines, free)
 
 
 def _stored_lines(db: sqlite3.Connection, invoice_id: int) -> list[Line]:

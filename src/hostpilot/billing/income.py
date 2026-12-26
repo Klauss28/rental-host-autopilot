@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-from ..money import round_half_up, to_all
+from ..money import format_cents, round_half_up, to_all
 from . import tax_rules
 
 
@@ -105,6 +105,40 @@ def _record_day(paid_on: str | None, check_out: str) -> tuple[date, bool]:
     return date.fromisoformat(check_out), True
 
 
+SENT_STATES = ("sending", "sent", "unknown")
+INVOICE_STATES = ("approved", *SENT_STATES)
+
+
+def _skipped_reason(booking: sqlite3.Row, invoice: sqlite3.Row | None) -> str | None:
+    """None: an active stay, goes on to the normal checks. "": left out quietly."""
+    cancelled_or_block = booking["status"] == "cancelled" or booking["kind"] == "block"
+    if invoice and invoice["status"] in INVOICE_STATES and cancelled_or_block:
+        return (
+            f"This {'block' if booking['kind'] == 'block' else 'cancelled booking'} has an "
+            f"invoice ({invoice['status']}). Correct it with the provider or your accountant."
+        )
+    if cancelled_or_block:
+        return ""
+    if booking["kind"] == "unconfirmed":
+        return "Not confirmed as a stay or a block yet. Confirm it, then it can count."
+    if booking["status"] == "missing":
+        return "Gone from the calendar. Decide what happened to it."
+    return None
+
+
+def _add_missing(sheet: "Sheet", booking: sqlite3.Row, guest: str, reason: str) -> None:
+    sheet.missing.append(
+        MissingStay(
+            booking["id"],
+            booking["property_name"],
+            guest,
+            booking["check_in"],
+            booking["check_out"],
+            reason,
+        )
+    )
+
+
 def hosts(db: sqlite3.Connection) -> list[sqlite3.Row]:
     return db.execute("SELECT * FROM hosts ORDER BY name, id").fetchall()
 
@@ -129,9 +163,18 @@ def build_sheet(db: sqlite3.Connection, host_id: int, year: int) -> Sheet:
     bookings = db.execute(
         """SELECT b.*, p.name AS property_name FROM bookings b
            JOIN properties p ON p.id = b.property_id
-           WHERE p.host_id = ? AND b.kind = 'stay' AND b.status = 'active'""",
+           WHERE p.host_id = ?""",
         (host_id,),
     ).fetchall()
+    invoice_of = {
+        r["booking_id"]: r
+        for r in db.execute(
+            """SELECT i.booking_id, i.status, i.total_cents FROM invoices i
+               JOIN bookings b ON b.id = i.booking_id JOIN properties p ON p.id = b.property_id
+               WHERE p.host_id = ?""",
+            (host_id,),
+        )
+    }
     extras: dict[int, list[sqlite3.Row]] = {}
     for extra in db.execute(
         """SELECT e.* FROM extras e JOIN bookings b ON b.id = e.booking_id
@@ -146,22 +189,18 @@ def build_sheet(db: sqlite3.Connection, host_id: int, year: int) -> Sheet:
         if day.year != year:
             continue
         guest = booking["guest_name"] or ""
-        reason = None
+        reason = _skipped_reason(booking, invoice_of.get(booking["id"]))
+        if reason is not None and reason != "":
+            _add_missing(sheet, booking, guest, reason)
+            continue
+        if reason == "":
+            continue
         if booking["room_total_cents"] is None:
             reason = "no price"
         elif booking["currency"] == "EUR" and not _usable_rate(booking["rate_to_all"]):
             reason = "price in EUR and no exchange rate"
         if reason:
-            sheet.missing.append(
-                MissingStay(
-                    booking["id"],
-                    booking["property_name"],
-                    guest,
-                    booking["check_in"],
-                    booking["check_out"],
-                    reason,
-                )
-            )
+            _add_missing(sheet, booking, guest, reason)
             continue
         currency, rate = booking["currency"], booking["rate_to_all"]
         gross = to_all(booking["room_total_cents"], currency, rate)
@@ -172,6 +211,13 @@ def build_sheet(db: sqlite3.Connection, host_id: int, year: int) -> Sheet:
         note = ""
         if commission > gross:
             note = "Commission is higher than the income; counted as 0 net. Check the booking."
+        invoice = invoice_of.get(booking["id"])
+        if invoice and invoice["status"] in SENT_STATES and invoice["total_cents"] != gross:
+            note = (f"{note} " if note else "") + (
+                f"The amounts changed after the invoice: this sheet {format_cents(gross)}, "
+                f"invoice {format_cents(invoice['total_cents'])}. Correct it with the provider "
+                "or your accountant."
+            )
         counted.append((day, booking, expected, gross, commission, net, note))
 
     counted.sort(key=lambda item: (item[0], item[1]["id"]))

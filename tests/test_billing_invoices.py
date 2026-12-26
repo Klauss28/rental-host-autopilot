@@ -214,11 +214,17 @@ def test_business_host_without_nipt_is_refused(db):
         inv.build_draft(db, booking)
 
 
-def test_an_extra_with_price_zero_is_refused(db, unit):
-    booking = add_booking(db, unit["plain"], "2026-08-10", "2026-08-12")
-    add_extra(db, booking, "parking", "Parking", 1, 0, "2026-08-11")
-    with pytest.raises(inv.NotInvoiceable, match="price 0"):
-        inv.build_draft(db, booking)
+def test_a_free_extra_is_left_out_and_named(db, unit):
+    booking = add_booking(db, unit["plain"], "2026-08-10", "2026-08-12", room=20000)
+    add_extra(db, booking, "drinks", "Welcome drink", 1, 0, "2026-08-11")
+    add_extra(db, booking, "parking", "Parking", 1, 1200, "2026-08-11")
+    draft = inv.build_draft(db, booking)
+    assert line_tuples(draft.lines) == [
+        ("Room - 2 nights", 2, 20, 20000, 16667, 3333),
+        ("Parking", 1, 20, 1200, 1000, 200),
+    ]
+    assert draft.total_cents == 21200
+    assert draft.free_extras == ["Welcome drink"]
 
 
 def test_extra_with_a_broken_date_is_refused(db, unit):

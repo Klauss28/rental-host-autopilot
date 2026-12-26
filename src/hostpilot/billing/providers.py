@@ -149,7 +149,10 @@ class EasyPosProvider:
         }
         try:
             with httpx.Client(
-                timeout=TIMEOUT, follow_redirects=False, transport=self._transport
+                timeout=TIMEOUT,
+                follow_redirects=False,
+                trust_env=False,
+                transport=self._transport,
             ) as client:
                 response = client.post(
                     f"{EASYPOS_BASE}/invoice/register",
