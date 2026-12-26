@@ -10,6 +10,14 @@ def test_overview_shows_demo_stays(demo_db, client):
     assert "default-src 'self'" in response.headers["content-security-policy"]
 
 
+def test_overview_leads_to_the_missing_amounts(demo_db, client):
+    page = client.get("/").text
+    assert '<a href="/bookings/7">Add the amount</a>' in page
+    listed = client.get("/bookings?state=unpriced&when=all").text
+    assert "/bookings/7" in listed
+    assert "/bookings/4" not in listed
+
+
 def test_overview_without_data(client):
     assert "No stays yet" in client.get("/").text
 
