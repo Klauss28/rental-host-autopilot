@@ -11,6 +11,7 @@
 <div class="note bad" role="status">
   <strong>This guest is waiting for you.</strong>
   {% if flag_reason %}<br>{{ flag_reason }}{% endif %}
+  {% if conversation.mode == "auto" %}<br>Automatic replies are paused for this guest until you have handled it. New replies are saved as drafts.{% endif %}
   <form class="inline" method="post" action="/messages/{{ conversation.id }}/handled">
     <button class="plain" type="submit">Mark as handled</button>
   </form>
@@ -58,7 +59,7 @@
     <option value="draft"{% if conversation.mode == "draft" %} selected{% endif %}>Draft: I check every reply</option>
     <option value="auto"{% if conversation.mode == "auto" %} selected{% endif %}>Automatic: replies the bot is sure about go to the outbox</option>
   </select>
-  <p class="soft">Automatic never sends a reply that asks for you.</p>
+  <p class="soft">Automatic never sends a reply that asks for you, and never answers a guest who is already waiting for you: those replies stay drafts until you have handled the conversation. It also keeps a reply as a draft when the guest writes about price, payment, refunds, cancelling or changing dates.</p>
   <p><button type="submit">Save</button></p>
 </form>
 

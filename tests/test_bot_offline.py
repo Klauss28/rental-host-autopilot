@@ -99,3 +99,30 @@ def test_a_topic_the_guide_does_not_cover_goes_to_the_host():
 def test_it_does_not_match_inside_other_words():
     # "portare" (to bring) contains "porta" (door)
     assert not ask("Posso portare un amico?").reason.startswith("Guest asks for the door")
+
+
+def test_albanian_wording_uses_est_and_one_form_of_address():
+    reply = ask("Përshëndetje, sa është check-in dhe check-out?")
+    assert "Check-in është nga ora 14:00 deri në 22:00." in reply.reply
+    assert "bëhet" not in reply.reply
+    host = ask("A mund të sjell një qen?")
+    assert host.reply.endswith("Do t'ju përgjigjem vetë sa më shpejt.")
+    assert "që të mundem" not in host.reply
+
+
+def test_a_guide_sentence_in_another_language_is_introduced():
+    albanian = ask("Përshëndetje, a ka parkim afër?")
+    assert (
+        'në udhëzues shkruhet (anglisht): "Free parking behind the building, one car."'
+        in albanian.reply
+    )
+    italian = ask("Ciao, c'è un parcheggio vicino?")
+    assert "nella guida c'è scritto (in inglese): \"Free parking" in italian.reply
+    english = ask("Is there parking?")
+    assert english.reply.count("the guide says") == 0
+    same = ask(
+        "Ciao, c'è un parcheggio?", guide="Parcheggio gratuito dietro il palazzo, una macchina."
+    )
+    assert (
+        "nella guida" not in same.reply and "Per il parcheggio: Parcheggio gratuito" in same.reply
+    )
