@@ -59,7 +59,7 @@ python -m venv .venv
 
 ## Verification commands
 
-The whole thing end to end: the `verify` skill, `.claude/skills/verify/SKILL.md`, which runs `.claude/qa/scripts/run_all.py`.
+The whole thing end to end: `shtabi:verify`, with this project's details in `.claude/skills/verify/SKILL.md`, which runs `.claude/qa/scripts/run_all.py`.
 
 ```sh
 .venv/Scripts/python -m pytest -q
