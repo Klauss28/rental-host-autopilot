@@ -290,3 +290,50 @@ def test_sync_feed_stores_a_fetch_error_without_the_address(db, prop):
 
 def test_sync_feed_without_an_address(db, prop):
     assert not sync.sync_feed(db, prop, "airbnb").ok
+
+
+def test_refused_feed_of_only_cancelled_entries_does_not_claim_a_change(db, prop):
+    import_calendar(db, prop, "airbnb", ics(event(uid="a")))
+    result = import_calendar(db, prop, "airbnb", ics(event(uid="a", extra=("STATUS:CANCELLED",))))
+    assert not result.ok
+    assert "cancelled entry was left out" in result.message
+    assert "marked as gone" not in result.message
+    assert by_uid(db, "a")["status"] == "active"
+
+
+def test_cancelled_entries_in_a_good_feed_say_what_happened(db, prop):
+    import_calendar(
+        db, prop, "airbnb", ics(event(uid="a"), event(uid="b", start="20270301", end="20270302"))
+    )
+    result = import_calendar(
+        db, prop, "airbnb", ics(event(uid="a"), event(uid="b", extra=("STATUS:CANCELLED",)))
+    )
+    assert result.ok and "marked as gone" in result.message
+    assert by_uid(db, "b")["status"] == "missing"
+
+
+@pytest.mark.parametrize(
+    ("invoice", "warned"),
+    [
+        ("draft", False),
+        ("failed", False),
+        ("approved", True),
+        ("sending", True),
+        ("sent", True),
+        ("unknown", True),
+    ],
+)
+def test_booking_gone_from_the_feed_with_an_issued_invoice_is_reported(db, prop, invoice, warned):
+    import_calendar(
+        db, prop, "airbnb", ics(event(uid="a"), event(uid="b", start="20270301", end="20270304"))
+    )
+    booking = by_uid(db, "b")["id"]
+    with db:
+        db.execute(
+            """INSERT INTO invoices (booking_id, status, doc_id, payment_type, total_cents,
+               created_at) VALUES (?, ?, 'doc-1', 'CASH', 100, '2026-12-26T10:00:00')""",
+            (booking, invoice),
+        )
+    result = import_calendar(db, prop, "airbnb", ics(event(uid="a")))
+    assert by_uid(db, "b")["status"] == "missing"
+    assert ("gone from the calendar and already has an invoice" in result.message) is warned

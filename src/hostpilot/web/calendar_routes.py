@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from .. import config
 from ..calendar import clashes, sync, urlcheck, validate
-from ..calendar.sync import transaction
+from ..calendar.sync import LOCKED_INVOICE_STATES, transaction
 from ..db import get_db
 from .render import page
 
@@ -514,6 +514,7 @@ class BookingForm(BaseModel):
     rate_to_all: str = ""
     paid_on: str = ""
     notes: str = ""
+    confirm_invoice: str = ""
 
 
 class ExtraForm(BaseModel):
@@ -522,6 +523,7 @@ class ExtraForm(BaseModel):
     quantity: str = "1"
     unit_price: str = ""
     service_date: str = ""
+    confirm_invoice: str = ""
 
 
 def _booking_values(row: sqlite3.Row) -> dict:
@@ -608,6 +610,38 @@ def add_booking(
     return _redirect(f"/bookings/{cursor.lastrowid}", notice="Booking added.")
 
 
+class InvoiceLocked(Exception):
+    def __init__(self, state: str):
+        self.state = state
+
+
+def _check_invoice(
+    db: sqlite3.Connection, booking_id: int, confirm: str, needed: bool = True
+) -> str | None:
+    """Call inside the transaction that writes. Raises unless the host ticked the box."""
+    row = db.execute("SELECT status FROM invoices WHERE booking_id = ?", (booking_id,)).fetchone()
+    state = row["status"] if row else None
+    if needed and state in LOCKED_INVOICE_STATES and confirm != "yes":
+        raise InvoiceLocked(state)
+    return state
+
+
+def _refusal(state: str) -> str:
+    return (
+        f"Nothing was changed. This booking already has an invoice ({state}). "
+        "Tick the box to say that you know, and that you will correct the invoice "
+        "with the provider or your accountant."
+    )
+
+
+def _after(state: str | None) -> str:
+    if state in LOCKED_INVOICE_STATES:
+        return " Correct the invoice with the provider or your accountant."
+    if state in ("draft", "failed"):
+        return " The invoice draft must be rebuilt."
+    return ""
+
+
 def _booking_or_404(db: sqlite3.Connection, booking_id: int) -> sqlite3.Row:
     row = db.execute(
         """SELECT b.*, p.name AS property_name, i.status AS invoice_status
@@ -651,6 +685,7 @@ def _booking_page(
         "extra_kinds": validate.EXTRA_KINDS,
         "sources": validate.SOURCES,
         "editable_dates": row["source"] == "manual",
+        "locked": row["invoice_status"] if row["invoice_status"] in LOCKED_INVOICE_STATES else None,
     }
     if error:
         context["error"] = error
@@ -693,57 +728,115 @@ def edit_booking(
             "check_out": form.check_out or row["check_out"],
         }
         return _booking_page(request, db, booking_id, values=typed, error=str(exc), status_code=422)
-    with db:
-        db.execute(
-            """UPDATE bookings SET check_in = ?, check_out = ?, guest_name = ?, currency = ?,
-               room_total_cents = ?, commission_cents = ?, rate_to_all = ?, paid_on = ?, notes = ?
-               WHERE id = ?""",
-            (
-                check_in,
-                check_out,
-                values["guest_name"],
+    try:
+        with transaction(db):
+            current = db.execute("SELECT * FROM bookings WHERE id = ?", (booking_id,)).fetchone()
+            changes_invoice = (
+                current["currency"],
+                current["room_total_cents"],
+                current["rate_to_all"],
+                current["check_in"],
+                current["check_out"],
+            ) != (
                 values["currency"],
                 values["room_total_cents"],
-                values["commission_cents"],
                 values["rate_to_all"],
-                values["paid_on"],
-                values["notes"],
-                booking_id,
-            ),
+                check_in,
+                check_out,
+            )
+            state = _check_invoice(db, booking_id, form.confirm_invoice, changes_invoice)
+            _save_booking(db, booking_id, check_in, check_out, values)
+    except InvoiceLocked as locked:
+        return _booking_page(
+            request,
+            db,
+            booking_id,
+            values=form.model_dump() | {"check_in": check_in, "check_out": check_out},
+            error=_refusal(locked.state),
+            status_code=409,
         )
-    return _redirect(f"/bookings/{booking_id}", notice="Booking saved.")
+    return _redirect(
+        f"/bookings/{booking_id}",
+        notice="Booking saved." + (_after(state) if changes_invoice else ""),
+    )
+
+
+def _save_booking(db, booking_id, check_in, check_out, values) -> None:
+    db.execute(
+        """UPDATE bookings SET check_in = ?, check_out = ?, guest_name = ?, currency = ?,
+           room_total_cents = ?, commission_cents = ?, rate_to_all = ?, paid_on = ?, notes = ?
+           WHERE id = ?""",
+        (
+            check_in,
+            check_out,
+            values["guest_name"],
+            values["currency"],
+            values["room_total_cents"],
+            values["commission_cents"],
+            values["rate_to_all"],
+            values["paid_on"],
+            values["notes"],
+            booking_id,
+        ),
+    )
 
 
 @router.post("/bookings/{booking_id}/kind")
 def set_kind(
-    booking_id: int, kind: Annotated[str, Form()] = "", db: sqlite3.Connection = Depends(get_db)
+    booking_id: int,
+    request: Request,
+    kind: Annotated[str, Form()] = "",
+    confirm_invoice: Annotated[str, Form()] = "",
+    db: sqlite3.Connection = Depends(get_db),
 ):
     _booking_or_404(db, booking_id)
     if kind not in ("stay", "block"):
         raise HTTPException(422, "Choose stay or block.")
-    with db:
-        db.execute("UPDATE bookings SET kind = ? WHERE id = ?", (kind, booking_id))
+    try:
+        with transaction(db):
+            state = _check_invoice(db, booking_id, confirm_invoice)
+            db.execute("UPDATE bookings SET kind = ? WHERE id = ?", (kind, booking_id))
+    except InvoiceLocked as locked:
+        return _booking_page(request, db, booking_id, error=_refusal(locked.state), status_code=409)
     note = "Marked as a stay." if kind == "stay" else "Marked as a block (nobody stays)."
-    return _redirect(f"/bookings/{booking_id}", notice=note)
+    return _redirect(f"/bookings/{booking_id}", notice=note + _after(state))
 
 
 @router.post("/bookings/{booking_id}/cancel")
-def cancel_booking(booking_id: int, db: sqlite3.Connection = Depends(get_db)):
+def cancel_booking(
+    booking_id: int,
+    request: Request,
+    confirm_invoice: Annotated[str, Form()] = "",
+    db: sqlite3.Connection = Depends(get_db),
+):
     _booking_or_404(db, booking_id)
-    with db:
-        db.execute("UPDATE bookings SET status = 'cancelled' WHERE id = ?", (booking_id,))
-    return _redirect(f"/bookings/{booking_id}", notice="Booking cancelled.")
+    try:
+        with transaction(db):
+            state = _check_invoice(db, booking_id, confirm_invoice)
+            db.execute("UPDATE bookings SET status = 'cancelled' WHERE id = ?", (booking_id,))
+    except InvoiceLocked as locked:
+        return _booking_page(request, db, booking_id, error=_refusal(locked.state), status_code=409)
+    return _redirect(f"/bookings/{booking_id}", notice="Booking cancelled." + _after(state))
 
 
 @router.post("/bookings/{booking_id}/restore")
-def restore_booking(booking_id: int, db: sqlite3.Connection = Depends(get_db)):
+def restore_booking(
+    booking_id: int,
+    request: Request,
+    confirm_invoice: Annotated[str, Form()] = "",
+    db: sqlite3.Connection = Depends(get_db),
+):
     _booking_or_404(db, booking_id)
-    with db:
-        db.execute(
-            "UPDATE bookings SET status = 'active' WHERE id = ? AND status != 'active'",
-            (booking_id,),
-        )
-    return _redirect(f"/bookings/{booking_id}", notice="Booking is active again.")
+    try:
+        with transaction(db):
+            state = _check_invoice(db, booking_id, confirm_invoice)
+            db.execute(
+                "UPDATE bookings SET status = 'active' WHERE id = ? AND status != 'active'",
+                (booking_id,),
+            )
+    except InvoiceLocked as locked:
+        return _booking_page(request, db, booking_id, error=_refusal(locked.state), status_code=409)
+    return _redirect(f"/bookings/{booking_id}", notice="Booking is active again." + _after(state))
 
 
 @router.post("/bookings/{booking_id}/extras")
@@ -768,29 +861,54 @@ def add_extra(
         return _booking_page(
             request, db, booking_id, extra_values=form.model_dump(), error=str(exc), status_code=422
         )
-    with transaction(db):
-        db.execute(
-            """INSERT INTO extras (booking_id, kind, description, quantity, unit_price_cents,
-               service_date) VALUES (?, ?, ?, ?, ?, ?)""",
-            (
-                booking_id,
-                values["kind"],
-                values["description"],
-                values["quantity"],
-                values["unit_price_cents"],
-                values["service_date"],
-            ),
+    try:
+        with transaction(db):
+            state = _check_invoice(db, booking_id, form.confirm_invoice)
+            _insert_extra(db, booking_id, values)
+    except InvoiceLocked as locked:
+        return _booking_page(
+            request,
+            db,
+            booking_id,
+            extra_values=form.model_dump(),
+            error=_refusal(locked.state),
+            status_code=409,
         )
-    return _redirect(f"/bookings/{booking_id}", notice="Extra added.")
+    return _redirect(f"/bookings/{booking_id}", notice="Extra added." + _after(state))
+
+
+def _insert_extra(db, booking_id, values) -> None:
+    db.execute(
+        """INSERT INTO extras (booking_id, kind, description, quantity, unit_price_cents,
+           service_date) VALUES (?, ?, ?, ?, ?, ?)""",
+        (
+            booking_id,
+            values["kind"],
+            values["description"],
+            values["quantity"],
+            values["unit_price_cents"],
+            values["service_date"],
+        ),
+    )
 
 
 @router.post("/bookings/{booking_id}/extras/{extra_id}/delete")
-def delete_extra(booking_id: int, extra_id: int, db: sqlite3.Connection = Depends(get_db)):
+def delete_extra(
+    booking_id: int,
+    extra_id: int,
+    request: Request,
+    confirm_invoice: Annotated[str, Form()] = "",
+    db: sqlite3.Connection = Depends(get_db),
+):
     _booking_or_404(db, booking_id)
-    with db:
-        deleted = db.execute(
-            "DELETE FROM extras WHERE id = ? AND booking_id = ?", (extra_id, booking_id)
-        ).rowcount
+    try:
+        with transaction(db):
+            state = _check_invoice(db, booking_id, confirm_invoice)
+            deleted = db.execute(
+                "DELETE FROM extras WHERE id = ? AND booking_id = ?", (extra_id, booking_id)
+            ).rowcount
+    except InvoiceLocked as locked:
+        return _booking_page(request, db, booking_id, error=_refusal(locked.state), status_code=409)
     if not deleted:
         raise HTTPException(404, "No such extra.")
-    return _redirect(f"/bookings/{booking_id}", notice="Extra deleted.")
+    return _redirect(f"/bookings/{booking_id}", notice="Extra deleted." + _after(state))
