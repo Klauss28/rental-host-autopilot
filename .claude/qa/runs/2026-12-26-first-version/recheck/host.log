@@ -1,0 +1,135 @@
+PASS H1 3 hosts and 5 properties created
+PASS I1.msg first Airbnb import message counts 7 new and notes repeating and unusable  [7 new, 0 with changed dates, 0 gone from the calendar, 0 back in the calendar. 1 repeating entry was skipped, because this app does not read repeating entries. Add those dates by hand. 1 entry was skipped because it has no usable dates.]
+PASS I1.kinds Reserved = stay, (Not available) = block, DTEND is check-out day  [{'a-1': ('stay', '2026-12-30', '2027-01-04'), 'a-2': ('stay', '2027-02-10', '2027-02-13'), 'a-3': ('block', '2027-03-01', '2027-03-05'), 'a-4': ('stay', '2027-03-10', '2027-03-13'), 'a-5': ('stay', '2027-05-01', '2027-05-04'), 'a-6': ('stay', '2027-06-01', '2027-06-03'), 'a-7': ('block', '2027-07-01', '2027-07-02')}]
+PASS I1.details reservation link and last 4 digits kept  [https://www.airbnb.com/hosting/reservations/details/HMDEMO0001 0000]
+PASS I2 Booking 'CLOSED - Not available' arrives as unconfirmed  [unconfirmed]
+PASS I2.noinvoice unconfirmed booking gets no invoice draft (409, explained)  [409]
+PASS I2.income income sheet names the unconfirmed booking as not counted
+PASS I2.mark host marks it as block
+PASS I3.edit price and guest typed on an imported booking  [303]
+PASS I3.reimport re-import: 0 new, no duplicates, typed data kept  [0 new, 0 with changed dates, 0 gone from the calendar, 0 back in the calendar. 1 repeating entry was skipped, because this app does not read repeating entries. Add those dates by hand. 1 entry was skipped because it has no usable dates. count=7]
+PASS I4.changed changed dates update the booking (a-5 -> 2027-05-02..06)  [('active', '2027-05-02', '2027-05-06')]
+PASS I4.missing a future booking gone from the feed becomes 'missing', not deleted  [('missing', '2027-06-01', '2027-06-03')]
+PASS I4.cancelled-note cancelled entry is reported as left out  [1 new, 1 with changed dates, 2 gone from the calendar, 0 back in the calendar. 1 cancelled entry was left out; if it was already here it is now marked as gone from the calendar.]
+PASS I4.cancelled-state BUG-CHECK: cancelled entry already here is now 'gone from the calendar' (as the message says)  [('missing', '2027-03-10', '2027-03-13')]
+PASS I4.new new entry created
+PASS I5.back booking that returns to the feed is active again  [0 new, 1 with changed dates, 1 gone from the calendar, 2 back in the calendar. 1 repeating entry was skipped, because this app does not read repeating entries. Add those dates by hand. 1 entry was skipped because it has no usable dates.]
+PASS I6.bad non-calendar file: clear error, 422, no change  [422]
+PASS I6.empty empty calendar: error, nothing changed  [422]
+PASS I6.count bookings count unchanged after bad files  [10]
+PASS M1.edit EUR price + rate typed  [303]
+PASS M1.early draft made before the extras
+PASS M1.extra extra added: Demo Minibar  [303]
+PASS M1.extra extra added: Demo Airport transfer  [303]
+PASS M1.extra extra added: Demo Welcome basket  [303]
+PASS M1.stale draft is shown out of date and Approve is disabled after the booking changed
+PASS M1.stale-approve approving an out-of-date draft is refused (409)  [409]
+PASS M1.rebuild rebuild -> 303
+PASS M1.lines INV1 New Year EUR stay: lines equal the oracle  [[('Room - 2 nights (30-31 Dec 2026)', 2, 6, 2360576, 2226958, 133618), ('Room - 3 nights (1-3 Jan 2027)', 3, 10, 3540862, 3218965, 321897), ('Demo Minibar', 3, 20, 130073, 108394, 21679), ('Demo Airport transfer', 1, 21, 240875, 199070, 41805)] vs [('Room - 2 nights (30-31 Dec 2026)', 2, 6, 2360576, 2226958, 133618), ('Room - 3 nights (1-3 Jan 2027)', 3, 10, 3540862, 3218965, 321897), ('Demo Minibar', 3, 20, 130073, 108394, 21679), ('Demo Airport transfer', 1, 21, 240875, 199070, 41805)]]
+PASS M1.total INV1 total  [6272386 vs 6272386]
+PASS M1.names room lines say 'Room - 2 nights (30-31 Dec 2026)' and 'Room - 3 nights (1-3 Jan 2027)'
+PASS M1.free free extra: no line, page says so
+PASS M1.rates rates used: room 6% and 10%, extras 20% and 21%  [[6, 10, 20, 21]]
+PASS M1.approve approve -> 303  [303]
+PASS M1.send send to the fake provider -> 303  [303]
+PASS M1.sent status sent with a TEST- reference  [sent TEST-B3601DE4]
+PASS M1.twice a second send is refused and changes nothing  [409]
+PASS M2.extra extra added
+PASS M2.draft invoice draft created  [303]
+PASS M2.lines stored lines equal the independent calculation  [2 lines]
+PASS M2.total invoice total equals the sum of lines and the oracle  [10300000 vs 10300000]
+PASS M2.lines-add every line: net + VAT = gross
+PASS M2.page the invoice page shows each line text and amount
+PASS M2.page-total the page shows the total
+PASS M2.rate10 per-rate table has 10%: gross 100,000.00
+PASS M2.rate21 per-rate table has 21%: gross 3,000.00
+PASS M2.approve approve -> 303  [303]
+PASS M2.send send to the fake provider -> 303  [303]
+PASS M2.sent status sent with a TEST- reference  [sent TEST-A839C546]
+PASS M2.twice a second send is refused and changes nothing  [409]
+PASS M3.draft invoice draft created  [303]
+PASS M3.lines stored lines equal the independent calculation  [3 lines]
+PASS M3.total invoice total equals the sum of lines and the oracle  [4933433 vs 4933433]
+PASS M3.lines-add every line: net + VAT = gross
+PASS M3.page the invoice page shows each line text and amount
+PASS M3.page-total the page shows the total
+PASS M3.rate20 per-rate table has 20%: gross 1,001.00
+PASS M3.rate6 per-rate table has 6%: gross 48,333.33
+PASS M3.approve approve -> 303  [303]
+PASS M3.send send to the fake provider -> 303  [303]
+PASS M3.sent status sent with a TEST- reference  [sent TEST-E103031C]
+PASS M3.twice a second send is refused and changes nothing  [409]
+PASS M4.draft invoice draft created  [303]
+PASS M4.lines stored lines equal the independent calculation  [2 lines]
+PASS M4.total invoice total equals the sum of lines and the oracle  [1000100 vs 1000100]
+PASS M4.lines-add every line: net + VAT = gross
+PASS M4.page the invoice page shows each line text and amount
+PASS M4.page-total the page shows the total
+PASS M4.rate20 per-rate table has 20%: gross 5,000.50
+PASS M4.rate21 per-rate table has 21%: gross 5,000.50
+PASS M4.approve approve -> 303  [303]
+PASS M4.send send to the fake provider -> 303  [303]
+PASS M4.sent status sent with a TEST- reference  [sent TEST-AEFC2B7B]
+PASS M4.twice a second send is refused and changes nothing  [409]
+PASS M5.draft invoice draft created  [303]
+PASS M5.lines stored lines equal the independent calculation  [2 lines]
+PASS M5.total invoice total equals the sum of lines and the oracle  [1000000 vs 1000000]
+PASS M5.lines-add every line: net + VAT = gross
+PASS M5.page the invoice page shows each line text and amount
+PASS M5.page-total the page shows the total
+PASS M5.rate0 per-rate table has 0%: gross 10,000.00
+PASS M5.novat unregistered host: page says not registered for VAT, 0% on every line
+PASS R1 individual host: no draft, reason given  [409]
+PASS R2 EUR price without a rate: no draft, says why  [409]
+PASS R3 second invoice for a booking refused
+PASS R4 bad payment type refused with a message
+PASS R5 non-numeric booking id: 422 not 500  [422]
+PASS D1 individual host: DIVA estimate 15% of net = 8,508.33 ALL, labelled as an estimate  [DIVA tax return Estimated DIVA tax: 8,508.33 ALL . This is an estimate: 15% of the income after commission. It is not the amount to declare. You have to file when the yearly income is above 50,000.00 ALL. This year you are above that line. The return for 2027 ]
+PASS D2 individual host: above the 50,000 line, due 31 Mar 2028
+PASS D3 invoices page lists the individual host as having no invoices
+PASS D4 Excel summary: DIVA estimate 8508.33, above the line, due date 2028-03-31  [{'Host': 'Demo Individual Host', 'Year': 2027, 'Gross ALL': 57345.67, 'Commission ALL': 623.45, 'Net ALL': 56722.22, 'Estimated DIVA tax ALL (an estimate: 15% of net)': 8508.33, 'Declaration line ALL': 50000, 'Net is above the declaration line': 'yes', 'Due date': '2028-03-31', 'Entries not counted': 0, 'Note': 'Check the tax rules with your accountant before you use this.'}]
+PASS A1 a draft cannot be sent (409)  [409]
+PASS A2 approved (not yet sent) invoice also needs the tick before a price change  [409]
+PASS A3 approved -> back to draft allowed
+PASS A4 price change on a draft needs no tick; draft shown as out of date
+PASS A5 out-of-date draft cannot be approved
+PASS A6 rebuilt draft has the new price (9,000.00)  [900000]
+PASS A7 a reference cannot be typed for an invoice that was never sent  [409]
+PASS A8 'mark as not sent' refused on a draft  [409]
+PASS A9 a sent invoice cannot go back to draft
+PASS A10 a sent invoice cannot be rebuilt
+PASS K1 overlapping bookings of one property are listed under Clashes (both)
+PASS K2 the booking page names the clash  [clash. The calendar import never changes a cancellation.]
+PASS K3 after cancelling one of them the clash is gone
+PASS K4 ambiguous Booking entry still unconfirmed after re-imports
+PASS K5 confirmed Booking stay without paid date counts at check-out day, marked expected  [Stays that count, by the day the money counts Date Property Guest Gross Commission Net Running net 02 Jan 2027 Demo Plain Flat Demo Guest Four 10,001.00 ALL 1,000.01 ALL 9,000.99 ALL 9,000.99 ALL 04 Jan 2027 Demo Seaview Apartment Demo Guest One 62,723.86 ALL 7,226.25 ALL 55,497.61 ALL 64,498.60 ALL]
+PASS OV1 Overview tiles equal the database counts  [{'bookings to confirm': 0, 'gone from the calendar': 1, 'stays without an amount': 3, 'invoice drafts to check': 1}]
+PASS S.before.2026 income page 2026: monthly and yearly totals equal own sum (gross 49,334.33, net 49,334.33)  [{'2026-12': ['0.01', '49,334.33', '0.00', '49,334.33']}]
+PASS X.before.2026 Excel 2026: Summary and Months figures equal own sum  [summary gross=49334.33 net=49334.33; content-type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; disposition=attachment; filename="income-host1-2026.xlsx"]
+PASS X.before.2026.numeric Excel money cells are numbers, not text  [{'int', 'float'}]
+PASS S.before.2027 income page 2027: monthly and yearly totals equal own sum (gross 191,724.86, net 182,448.60)  [{'2027-01': ['0.02', '72,724.86', '8,226.26', '64,498.60'], '2027-02': ['0.01', '103,000.00', '0.00', '103,000.00'], '2027-08': ['0.01', '7,000.00', '1,050.00', '5,950.00'], '2027-06': ['0.01', '9,000.00', '0.00', '9,000.00']}]
+PASS X.before.2027 Excel 2027: Summary and Months figures equal own sum  [summary gross=191724.86 net=182448.6; content-type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; disposition=attachment; filename="income-host1-2027.xlsx"]
+PASS X.before.2027.numeric Excel money cells are numbers, not text  [{'int', 'float'}]
+PASS L1.cancel-no sent invoice: cancel without the tick is refused (409) and nothing changes  [409 active]
+PASS L2.price-no price change without the tick is refused, price unchanged  [409 10000000]
+PASS L3.extra-no extra without the tick is refused, none added  [409 7->7]
+PASS L4.notes a note-only change on an invoiced booking needs no tick  [303]
+PASS L2.price-yes price change with the tick is saved and says to correct the invoice
+PASS L3.extra-yes extra with the tick is saved
+PASS L1.cancel-yes cancel with the tick works
+PASS L5.a1 invoice of a1 stays 'sent' and unchanged
+PASS L5.a2 invoice of a2 stays 'sent' and unchanged
+PASS L5.b3 invoice of b3 stays 'sent' and unchanged
+PASS L5.banner the sent invoice page says the booking was changed after sending
+PASS L6.cancelled income 2027: cancelled-but-invoiced stay is named, with its invoice state  [not counted The totals below may be too low until these are settled (a price, an exchange rate for EUR, a confirmed stay, or a correction): Demo Guest One, Demo Seaview Apartment, 30 Dec 2026 to 04 Jan 2027 : This cancelled booking has an invoice (sent). Correct it with the provider or your accounta]
+PASS L6.changed income sheet notes the changed amounts against the sent invoice
+PASS S.after.2026 income page 2026: monthly and yearly totals equal own sum (gross 49,834.33, net 49,834.33)  [{'2026-12': ['0.01', '49,834.33', '0.00', '49,834.33']}]
+PASS X.after.2026 Excel 2026: Summary and Months figures equal own sum  [summary gross=49834.33 net=49834.33; content-type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; disposition=attachment; filename="income-host1-2026.xlsx"]
+PASS X.after.2026.numeric Excel money cells are numbers, not text  [{'int', 'float'}]
+PASS S.after.2027 income page 2027: monthly and yearly totals equal own sum (gross 149,001.00, net 146,950.99)  [{'2027-02': ['0.01', '123,000.00', '0.00', '123,000.00'], '2027-08': ['0.01', '7,000.00', '1,050.00', '5,950.00'], '2027-01': ['0.01', '10,001.00', '1,000.01', '9,000.99'], '2027-06': ['0.01', '9,000.00', '0.00', '9,000.00']}]
+PASS X.after.2027 Excel 2027: Summary and Months figures equal own sum  [summary gross=149001 net=146950.99; content-type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; disposition=attachment; filename="income-host1-2027.xlsx"]
+PASS X.after.2027.numeric Excel money cells are numbers, not text  [{'int', 'float'}]
+PASS Z1 import warns that dates changed on a booking with a sent invoice  [ause this app does not read repeating entries. Add those dates by hand. 1 entry was skipped because it has no usable dates. The dates of a booking changed (11 Feb 2027 to 15 Feb 2027) and it already has an invoice that was approved or sent. The invoice was not changed. Check it with your accountant.]
+PASS Z2 dates did change (2027-02-11..15) and the invoice is still 'sent'
+PASS Z3 the sent invoice page tells that the booking changed after sending  [Stay: 11 Feb 2027 to 15 Feb 2027 Open the booking Payment: Card Lines Descriptio]
+PASS Z4 the income sheet still shows the stay (counted by its paid date)

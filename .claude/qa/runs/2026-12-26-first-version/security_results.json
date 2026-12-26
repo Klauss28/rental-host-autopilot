@@ -1,0 +1,668 @@
+[
+ {
+  "id": "W1",
+  "what": "verify with the right token echoes the challenge",
+  "ok": true,
+  "detail": "200 '12345'"
+ },
+ {
+  "id": "W2",
+  "what": "verify refused: ['challenge=1', 'mode=subscr', 'verify_token=wrong']",
+  "ok": true,
+  "detail": "403"
+ },
+ {
+  "id": "W3",
+  "what": "verify refused: ['challenge=1', 'mode=subscr']",
+  "ok": true,
+  "detail": "403"
+ },
+ {
+  "id": "W4",
+  "what": "verify refused: ['challenge=1', 'mode=unsubs', 'verify_token=qa-ver']",
+  "ok": true,
+  "detail": "403"
+ },
+ {
+  "id": "W5",
+  "what": "verify refused: ['challenge=xxxxxx', 'mode=subscr', 'verify_token=qa-ver']",
+  "ok": true,
+  "detail": "403"
+ },
+ {
+  "id": "W6",
+  "what": "verify refused: ['challenge=1', 'mode=subscr', 'verify_token=']",
+  "ok": true,
+  "detail": "403"
+ },
+ {
+  "id": "W7",
+  "what": "no signature header: 403",
+  "ok": true,
+  "detail": "403"
+ },
+ {
+  "id": "W8",
+  "what": "wrong signature: 403",
+  "ok": true,
+  "detail": "403"
+ },
+ {
+  "id": "W9",
+  "what": "zero signature: 403",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W10",
+  "what": "signature without the sha256= prefix: 403",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W11",
+  "what": "no refused request stored anything",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W12",
+  "what": "signature of a different body: 403",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W13",
+  "what": "correct signature: 200",
+  "ok": true,
+  "detail": "200"
+ },
+ {
+  "id": "W14",
+  "what": "message stored; new number with several properties: no reply, flagged for the host (design: property is a guess)",
+  "ok": true,
+  "detail": "[{'status': 'discarded', 'language': None}]"
+ },
+ {
+  "id": "W15",
+  "what": "same message id again: ignored, no second message or reply",
+  "ok": true,
+  "detail": "2"
+ },
+ {
+  "id": "W16",
+  "what": "status-only payload: 200, nothing stored",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W17",
+  "what": "signed but broken JSON: 200, no crash",
+  "ok": true,
+  "detail": "200"
+ },
+ {
+  "id": "W18",
+  "what": "body over 256 KB: 413",
+  "ok": true,
+  "detail": "413"
+ },
+ {
+  "id": "W19",
+  "what": "photo from a guest: flagged for the host, no reply text for the guest",
+  "ok": true,
+  "detail": "{'needs_host': 1, 'replies': 0}"
+ },
+ {
+  "id": "W20",
+  "what": "malformed sender is dropped",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W21",
+  "what": "script text from the webhook is escaped on the thread page",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W22",
+  "what": "webhook answered with wrong Host header and no Origin (design: signature is the check)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W23",
+  "what": "no secret configured: POST refused (403) whatever the signature",
+  "ok": true,
+  "detail": "403"
+ },
+ {
+  "id": "W24",
+  "what": "no secret configured: even a signature made with a guessed secret is refused",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W25",
+  "what": "no verify token configured: empty token does not verify",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "W26",
+  "what": "no verify token configured: any token refused",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "O1",
+  "what": "GET / with Host: evil.example.test: 403",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "O2",
+  "what": "GET / with Host: 127.0.0.1.evil.test: 403",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "O3",
+  "what": "GET / with Host: localhost:8031: 200",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "O4",
+  "what": "GET / with Host: [::1] style / empty host: 403",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "O5",
+  "what": "GET / with Host: user@127.0.0.1: refused or served as 127.0.0.1 (note)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "O6",
+  "what": "POST with a foreign Origin: 403",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "O7",
+  "what": "POST with no Origin: 403",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "O8",
+  "what": "POST with Origin: null: 403",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "O9",
+  "what": "POST with Origin of another port on this computer: 403",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "O10",
+  "what": "POST with a foreign Host and a matching foreign Origin: 403",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "O11",
+  "what": "POST with the same Origin and Host: accepted",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "O12",
+  "what": "only the legitimate POST created a host",
+  "ok": true,
+  "detail": "3->4"
+ },
+ {
+  "id": "O13",
+  "what": "path trick /webhooks/../hosts with foreign Host/Origin does not reach /hosts",
+  "ok": true,
+  "detail": "404"
+ },
+ {
+  "id": "O14",
+  "what": "encoded path trick /webhooks/%2e%2e/hosts does not reach /hosts",
+  "ok": true,
+  "detail": "404"
+ },
+ {
+  "id": "O15",
+  "what": "double slash path is not treated as a webhook",
+  "ok": true,
+  "detail": "403"
+ },
+ {
+  "id": "C1",
+  "what": "CSP header on pages",
+  "ok": true,
+  "detail": "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
+ },
+ {
+  "id": "C2",
+  "what": "nosniff and referrer policy",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "C3",
+  "what": "CSP also on a CSS file and a 404",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "C4",
+  "what": "no docs/openapi exposed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "F00",
+  "what": "Airbnb feed address refused: 'http://www.airbnb.com/calendar/ical/1.ics'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F01",
+  "what": "Airbnb feed address refused: 'https://127.0.0.1/cal.ics'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F02",
+  "what": "Airbnb feed address refused: 'https://localhost/cal.ics'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F03",
+  "what": "Airbnb feed address refused: 'https://192.168.0.10/cal.ics'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F04",
+  "what": "Airbnb feed address refused: 'https://10.0.0.1/cal.ics'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F05",
+  "what": "Airbnb feed address refused: 'https://169.254.169.254/latest/meta-data'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F06",
+  "what": "Airbnb feed address refused: 'https://[::1]/cal.ics'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F07",
+  "what": "Airbnb feed address refused: 'https://airbnb.com.evil.test/cal.ics'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F08",
+  "what": "Airbnb feed address refused: 'https://evilairbnb.com/cal.ics'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F09",
+  "what": "Airbnb feed address refused: 'https://www.airbnb.com@evil.test/cal.ics'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F10",
+  "what": "Airbnb feed address refused: 'https://user:pw@www.airbnb.com/cal.ics'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F11",
+  "what": "Airbnb feed address refused: 'https://www.airbnb.com:8443/cal.ics'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F12",
+  "what": "Airbnb feed address refused: 'file:///etc/hosts'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F13",
+  "what": "Airbnb feed address refused: 'ftp://www.airbnb.com/x'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F14",
+  "what": "Airbnb feed address refused: '//www.airbnb.com/x'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F15",
+  "what": "Airbnb feed address refused: 'https://www.airbnb.com\\\\@evil.test/x'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F16",
+  "what": "Airbnb feed address refused: 'https://www.booking.com/x.ics'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F17",
+  "what": "Airbnb feed address refused: 'https://www.airbnb.com./x.ics'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F18",
+  "what": "Airbnb feed address refused: 'https://2130706433/x'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F19",
+  "what": "Airbnb feed address refused: 'https://0x7f.1/x'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F20",
+  "what": "Airbnb feed address refused: 'https://www.airbnb.com/x y'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F21",
+  "what": "Airbnb feed address refused: 'javascript:alert(1)'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F22",
+  "what": "Airbnb feed address refused: 'https://www.airbnb.com/\"><script>alert(1)</script>'",
+  "ok": true,
+  "detail": "303 "
+ },
+ {
+  "id": "F23",
+  "what": "Airbnb feed address refused: ''",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "F90",
+  "what": "an Airbnb address is refused for the Booking slot",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "F91",
+  "what": "unknown source slot: 404",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "F92",
+  "what": "a good Airbnb address is saved and shown masked (secret part never on the page)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "F93",
+  "what": "the secret is not on the properties list or the overview either",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "U1",
+  "what": "upload over 2 MB: refused with a message",
+  "ok": true,
+  "detail": "422"
+ },
+ {
+  "id": "U2",
+  "what": "upload without a source: refused with a message",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "U3",
+  "what": "upload without a file: refused with a message",
+  "ok": true,
+  "detail": "422"
+ },
+ {
+  "id": "U4",
+  "what": "foreign link in the description is not kept; very long UID cut",
+  "ok": true,
+  "detail": "{'reservation_url': None, 'n': 300}"
+ },
+ {
+  "id": "E1",
+  "what": "host name with script text accepted as text",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "E2",
+  "what": "script text in host, property, guide, guest and notes is escaped on every page",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "id": "E3",
+  "what": "CSV: the guest name starting with = is neutralised (leading apostrophe)",
+  "ok": true,
+  "detail": "Guest,Check-in,Check-out,Gross ALL,Commission ALL,Net ALL,Running gross ALL,Running net ALL,Note\r\n2026-11,2026-11-03,paid,Demo <script>alert(1)</script> house,\"'=HYPERLINK(\"\"http://example.test\"\",\"\"De"
+ },
+ {
+  "id": "E4",
+  "what": "Excel: no text cell starts with = + - @",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "id": "E5",
+  "what": "Excel: the guest cell is the neutralised text",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "V1",
+  "what": "host with no name",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V2",
+  "what": "business without NIPT",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V3",
+  "what": "business with a bad NIPT",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V4",
+  "what": "individual ticked as VAT registered",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V5",
+  "what": "property with no host",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V6",
+  "what": "property with no name",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V7",
+  "what": "booking with check-out before check-in",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V8",
+  "what": "booking with a date typed as 5/5/2027",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V9",
+  "what": "booking with an amount 'abc'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V10",
+  "what": "booking with a negative amount",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V11",
+  "what": "booking with 3 decimals",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V12",
+  "what": "commission bigger than the room",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V13",
+  "what": "EUR rate that is not a rate",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V14",
+  "what": "stay longer than 366 nights",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V15",
+  "what": "extra outside the stay",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V16",
+  "what": "extra with quantity 0",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V17",
+  "what": "extra with no description",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V18",
+  "what": "extra with an unknown kind",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V19",
+  "what": "extra price 'free'",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "V20",
+  "what": "year 1999 in a date",
+  "ok": true,
+  "detail": "422 "
+ },
+ {
+  "id": "N0",
+  "what": "unknown id /bookings/99999: 404 with a readable page",
+  "ok": true,
+  "detail": "404 '{\"detail\":\"No such booking.\"}'"
+ },
+ {
+  "id": "N1",
+  "what": "unknown id /hosts/99999: 404 with a readable page",
+  "ok": true,
+  "detail": "404 '{\"detail\":\"No such host.\"}'"
+ },
+ {
+  "id": "N2",
+  "what": "unknown id /properties/99999: 404 with a readable page",
+  "ok": true,
+  "detail": "404 '{\"detail\":\"No such property.\"}'"
+ },
+ {
+  "id": "N3",
+  "what": "unknown id /invoices/99999: 404 with a readable page",
+  "ok": true,
+  "detail": "404 'Invoice not found · Host autopilot Skip to content Host autopilot Overview Booki'"
+ },
+ {
+  "id": "N4",
+  "what": "unknown id /messages/99999: 404 with a readable page",
+  "ok": true,
+  "detail": "404 'There is no such conversation.'"
+ },
+ {
+  "id": "N10",
+  "what": "bad value in /bookings/abc: no server error",
+  "ok": true,
+  "detail": "422 application/json '{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"booking_id\"],\"msg\":\"Input should'"
+ },
+ {
+  "id": "N11",
+  "what": "bad value in /invoices/abc: no server error",
+  "ok": true,
+  "detail": "422 application/json '{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"invoice_id\"],\"msg\":\"Input should'"
+ },
+ {
+  "id": "N12",
+  "what": "bad value in /income?year=abc&host=zzz: no server error",
+  "ok": true,
+  "detail": "200 text/html; charset=utf-8 '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <meta name=\"v'"
+ },
+ {
+  "id": "N13",
+  "what": "bad value in /bookings?property=abc&state=zz&when=zz: no server error",
+  "ok": true,
+  "detail": "200 text/html; charset=utf-8 '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <meta name=\"v'"
+ }
+]

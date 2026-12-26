@@ -13,6 +13,7 @@
   {% if flag_reason %}<br>{{ flag_reason }}{% endif %}
   {% if conversation.mode == "auto" %}<br>Automatic replies are paused for this guest until you have handled it. New replies are saved as drafts.{% endif %}
   <form class="inline" method="post" action="/messages/{{ conversation.id }}/handled">
+    <input type="hidden" name="seen" value="{{ messages[-1].id if messages else 0 }}">
     <button class="plain" type="submit">Mark as handled</button>
   </form>
 </div>

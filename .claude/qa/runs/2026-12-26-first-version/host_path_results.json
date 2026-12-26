@@ -1,0 +1,812 @@
+[
+ {
+  "id": "H1",
+  "what": "3 hosts and 5 properties created",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "I1.msg",
+  "what": "first Airbnb import message counts 7 new and notes repeating and unusable",
+  "ok": true,
+  "detail": "7 new, 0 with changed dates, 0 gone from the calendar, 0 back in the calendar. 1 repeating entry was skipped, because this app does not read repeating entries. Add those dates by hand. 1 entry was skipped because it has no usable dates."
+ },
+ {
+  "id": "I1.kinds",
+  "what": "Reserved = stay, (Not available) = block, DTEND is check-out day",
+  "ok": true,
+  "detail": "{'a-1': ('stay', '2026-12-30', '2027-01-04'), 'a-2': ('stay', '2027-02-10', '2027-02-13'), 'a-3': ('block', '2027-03-01', '2027-03-05'), 'a-4': ('stay', '2027-03-10', '2027-03-13'), 'a-5': ('stay', '2027-05-01', '2027-05-04'), 'a-6': ('stay', '2027-06-01', '2027-06-03'), 'a-7': ('block', '2027-07-01', '2027-07-02')}"
+ },
+ {
+  "id": "I1.details",
+  "what": "reservation link and last 4 digits kept",
+  "ok": true,
+  "detail": "https://www.airbnb.com/hosting/reservations/details/HMDEMO0001 0000"
+ },
+ {
+  "id": "I2",
+  "what": "Booking 'CLOSED - Not available' arrives as unconfirmed",
+  "ok": true,
+  "detail": "unconfirmed"
+ },
+ {
+  "id": "I2.noinvoice",
+  "what": "unconfirmed booking gets no invoice draft (409, explained)",
+  "ok": true,
+  "detail": "409"
+ },
+ {
+  "id": "I2.income",
+  "what": "income sheet names the unconfirmed booking as not counted",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "I2.mark",
+  "what": "host marks it as block",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "I3.edit",
+  "what": "price and guest typed on an imported booking",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "I3.reimport",
+  "what": "re-import: 0 new, no duplicates, typed data kept",
+  "ok": true,
+  "detail": "0 new, 0 with changed dates, 0 gone from the calendar, 0 back in the calendar. 1 repeating entry was skipped, because this app does not read repeating entries. Add those dates by hand. 1 entry was skipped because it has no usable dates. count=7"
+ },
+ {
+  "id": "I4.changed",
+  "what": "changed dates update the booking (a-5 -> 2027-05-02..06)",
+  "ok": true,
+  "detail": "('active', '2027-05-02', '2027-05-06')"
+ },
+ {
+  "id": "I4.missing",
+  "what": "a future booking gone from the feed becomes 'missing', not deleted",
+  "ok": true,
+  "detail": "('missing', '2027-06-01', '2027-06-03')"
+ },
+ {
+  "id": "I4.cancelled-note",
+  "what": "cancelled entry is reported as left out",
+  "ok": true,
+  "detail": "1 new, 1 with changed dates, 2 gone from the calendar, 0 back in the calendar. 1 cancelled entry was left out; if it was already here it is now marked as gone from the calendar."
+ },
+ {
+  "id": "I4.cancelled-state",
+  "what": "BUG-CHECK: cancelled entry already here is now 'gone from the calendar' (as the message says)",
+  "ok": true,
+  "detail": "('missing', '2027-03-10', '2027-03-13')"
+ },
+ {
+  "id": "I4.new",
+  "what": "new entry created",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "I5.back",
+  "what": "booking that returns to the feed is active again",
+  "ok": true,
+  "detail": "0 new, 1 with changed dates, 1 gone from the calendar, 2 back in the calendar. 1 repeating entry was skipped, because this app does not read repeating entries. Add those dates by hand. 1 entry was skipped because it has no usable dates."
+ },
+ {
+  "id": "I6.bad",
+  "what": "non-calendar file: clear error, 422, no change",
+  "ok": true,
+  "detail": "422"
+ },
+ {
+  "id": "I6.empty",
+  "what": "empty calendar: error, nothing changed",
+  "ok": true,
+  "detail": "422"
+ },
+ {
+  "id": "I6.count",
+  "what": "bookings count unchanged after bad files",
+  "ok": true,
+  "detail": "10"
+ },
+ {
+  "id": "M1.edit",
+  "what": "EUR price + rate typed",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M1.early",
+  "what": "draft made before the extras",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M1.extra",
+  "what": "extra added: Demo Minibar",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M1.extra",
+  "what": "extra added: Demo Airport transfer",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M1.extra",
+  "what": "extra added: Demo Welcome basket",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M1.stale",
+  "what": "draft is shown out of date and Approve is disabled after the booking changed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M1.stale-approve",
+  "what": "approving an out-of-date draft is refused (409)",
+  "ok": true,
+  "detail": "409"
+ },
+ {
+  "id": "M1.rebuild",
+  "what": "rebuild -> 303",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M1.lines",
+  "what": "INV1 New Year EUR stay: lines equal the oracle",
+  "ok": true,
+  "detail": "[('Room - 2 nights (30-31 Dec 2026)', 2, 6, 2360576, 2226958, 133618), ('Room - 3 nights (1-3 Jan 2027)', 3, 10, 3540862, 3218965, 321897), ('Demo Minibar', 3, 20, 130073, 108394, 21679), ('Demo Airport transfer', 1, 21, 240875, 199070, 41805)] vs [('Room - 2 nights (30-31 Dec 2026)', 2, 6, 2360576, 2226958, 133618), ('Room - 3 nights (1-3 Jan 2027)', 3, 10, 3540862, 3218965, 321897), ('Demo Minibar', 3, 20, 130073, 108394, 21679), ('Demo Airport transfer', 1, 21, 240875, 199070, 41805)]"
+ },
+ {
+  "id": "M1.total",
+  "what": "INV1 total",
+  "ok": true,
+  "detail": "6272386 vs 6272386"
+ },
+ {
+  "id": "M1.names",
+  "what": "room lines say 'Room - 2 nights (30-31 Dec 2026)' and 'Room - 3 nights (1-3 Jan 2027)'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M1.free",
+  "what": "free extra: no line, page says so",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M1.rates",
+  "what": "rates used: room 6% and 10%, extras 20% and 21%",
+  "ok": true,
+  "detail": "[6, 10, 20, 21]"
+ },
+ {
+  "id": "M1.approve",
+  "what": "approve -> 303",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M1.send",
+  "what": "send to the fake provider -> 303",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M1.sent",
+  "what": "status sent with a TEST- reference",
+  "ok": true,
+  "detail": "sent TEST-824CE019"
+ },
+ {
+  "id": "M1.twice",
+  "what": "a second send is refused and changes nothing",
+  "ok": true,
+  "detail": "409"
+ },
+ {
+  "id": "M2.extra",
+  "what": "extra added",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M2.draft",
+  "what": "invoice draft created",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M2.lines",
+  "what": "stored lines equal the independent calculation",
+  "ok": true,
+  "detail": "2 lines"
+ },
+ {
+  "id": "M2.total",
+  "what": "invoice total equals the sum of lines and the oracle",
+  "ok": true,
+  "detail": "10300000 vs 10300000"
+ },
+ {
+  "id": "M2.lines-add",
+  "what": "every line: net + VAT = gross",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M2.page",
+  "what": "the invoice page shows each line text and amount",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M2.page-total",
+  "what": "the page shows the total",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M2.rate10",
+  "what": "per-rate table has 10%: gross 100,000.00",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M2.rate21",
+  "what": "per-rate table has 21%: gross 3,000.00",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M2.approve",
+  "what": "approve -> 303",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M2.send",
+  "what": "send to the fake provider -> 303",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M2.sent",
+  "what": "status sent with a TEST- reference",
+  "ok": true,
+  "detail": "sent TEST-C3DF9717"
+ },
+ {
+  "id": "M2.twice",
+  "what": "a second send is refused and changes nothing",
+  "ok": true,
+  "detail": "409"
+ },
+ {
+  "id": "M3.draft",
+  "what": "invoice draft created",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M3.lines",
+  "what": "stored lines equal the independent calculation",
+  "ok": true,
+  "detail": "3 lines"
+ },
+ {
+  "id": "M3.total",
+  "what": "invoice total equals the sum of lines and the oracle",
+  "ok": true,
+  "detail": "4933433 vs 4933433"
+ },
+ {
+  "id": "M3.lines-add",
+  "what": "every line: net + VAT = gross",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M3.page",
+  "what": "the invoice page shows each line text and amount",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M3.page-total",
+  "what": "the page shows the total",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M3.rate20",
+  "what": "per-rate table has 20%: gross 1,001.00",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M3.rate6",
+  "what": "per-rate table has 6%: gross 48,333.33",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M3.approve",
+  "what": "approve -> 303",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M3.send",
+  "what": "send to the fake provider -> 303",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M3.sent",
+  "what": "status sent with a TEST- reference",
+  "ok": true,
+  "detail": "sent TEST-6344BD06"
+ },
+ {
+  "id": "M3.twice",
+  "what": "a second send is refused and changes nothing",
+  "ok": true,
+  "detail": "409"
+ },
+ {
+  "id": "M4.draft",
+  "what": "invoice draft created",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M4.lines",
+  "what": "stored lines equal the independent calculation",
+  "ok": true,
+  "detail": "2 lines"
+ },
+ {
+  "id": "M4.total",
+  "what": "invoice total equals the sum of lines and the oracle",
+  "ok": true,
+  "detail": "1000100 vs 1000100"
+ },
+ {
+  "id": "M4.lines-add",
+  "what": "every line: net + VAT = gross",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M4.page",
+  "what": "the invoice page shows each line text and amount",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M4.page-total",
+  "what": "the page shows the total",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M4.rate20",
+  "what": "per-rate table has 20%: gross 5,000.50",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M4.rate21",
+  "what": "per-rate table has 21%: gross 5,000.50",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M4.approve",
+  "what": "approve -> 303",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M4.send",
+  "what": "send to the fake provider -> 303",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M4.sent",
+  "what": "status sent with a TEST- reference",
+  "ok": true,
+  "detail": "sent TEST-E122B04B"
+ },
+ {
+  "id": "M4.twice",
+  "what": "a second send is refused and changes nothing",
+  "ok": true,
+  "detail": "409"
+ },
+ {
+  "id": "M5.draft",
+  "what": "invoice draft created",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "M5.lines",
+  "what": "stored lines equal the independent calculation",
+  "ok": true,
+  "detail": "2 lines"
+ },
+ {
+  "id": "M5.total",
+  "what": "invoice total equals the sum of lines and the oracle",
+  "ok": true,
+  "detail": "1000000 vs 1000000"
+ },
+ {
+  "id": "M5.lines-add",
+  "what": "every line: net + VAT = gross",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M5.page",
+  "what": "the invoice page shows each line text and amount",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M5.page-total",
+  "what": "the page shows the total",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M5.rate0",
+  "what": "per-rate table has 0%: gross 10,000.00",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "M5.novat",
+  "what": "unregistered host: page says not registered for VAT, 0% on every line",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "R1",
+  "what": "individual host: no draft, reason given",
+  "ok": true,
+  "detail": "409"
+ },
+ {
+  "id": "R2",
+  "what": "EUR price without a rate: no draft, says why",
+  "ok": true,
+  "detail": "409"
+ },
+ {
+  "id": "R3",
+  "what": "second invoice for a booking refused",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "R4",
+  "what": "bad payment type refused with a message",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "R5",
+  "what": "non-numeric booking id: 422 not 500",
+  "ok": true,
+  "detail": "422"
+ },
+ {
+  "id": "D1",
+  "what": "individual host: DIVA estimate 15% of net = 8,508.33 ALL, labelled as an estimate",
+  "ok": true,
+  "detail": "DIVA tax return Estimated DIVA tax: 8,508.33 ALL . This is an estimate: 15% of the income after commission. It is not the amount to declare. You have to file when the yearly income is above 50,000.00 ALL. This year you are above that line. The return for 2027 "
+ },
+ {
+  "id": "D2",
+  "what": "individual host: above the 50,000 line, due 31 Mar 2028",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "what": "invoices page lists the individual host as having no invoices",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "D4",
+  "what": "Excel summary: DIVA estimate 8508.33, above the line, due date 2028-03-31",
+  "ok": true,
+  "detail": "{'Host': 'Demo Individual Host', 'Year': 2027, 'Gross ALL': 57345.67, 'Commission ALL': 623.45, 'Net ALL': 56722.22, 'Estimated DIVA tax ALL (an estimate: 15% of net)': 8508.33, 'Declaration line ALL': 50000, 'Net is above the declaration line': 'yes', 'Due date': '2028-03-31', 'Entries not counted': 0, 'Note': 'Check the tax rules with your accountant before you use this.'}"
+ },
+ {
+  "id": "A1",
+  "what": "a draft cannot be sent (409)",
+  "ok": true,
+  "detail": "409"
+ },
+ {
+  "id": "A2",
+  "what": "approved (not yet sent) invoice also needs the tick before a price change",
+  "ok": true,
+  "detail": "409"
+ },
+ {
+  "id": "A3",
+  "what": "approved -> back to draft allowed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "A4",
+  "what": "price change on a draft needs no tick; draft shown as out of date",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "A5",
+  "what": "out-of-date draft cannot be approved",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "A6",
+  "what": "rebuilt draft has the new price (9,000.00)",
+  "ok": true,
+  "detail": "900000"
+ },
+ {
+  "id": "A7",
+  "what": "a reference cannot be typed for an invoice that was never sent",
+  "ok": true,
+  "detail": "409"
+ },
+ {
+  "id": "A8",
+  "what": "'mark as not sent' refused on a draft",
+  "ok": true,
+  "detail": "409"
+ },
+ {
+  "id": "A9",
+  "what": "a sent invoice cannot go back to draft",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "A10",
+  "what": "a sent invoice cannot be rebuilt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "K1",
+  "what": "overlapping bookings of one property are listed under Clashes (both)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "K2",
+  "what": "the booking page names the clash",
+  "ok": true,
+  "detail": "clash. The calendar import never changes a cancellation."
+ },
+ {
+  "id": "K3",
+  "what": "after cancelling one of them the clash is gone",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "K4",
+  "what": "ambiguous Booking entry still unconfirmed after re-imports",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "K5",
+  "what": "confirmed Booking stay without paid date counts at check-out day, marked expected",
+  "ok": true,
+  "detail": "Stays that count, by the day the money counts Date Property Guest Gross Commission Net Running net 02 Jan 2027 Demo Plain Flat Demo Guest Four 10,001.00 ALL 1,000.01 ALL 9,000.99 ALL 9,000.99 ALL 04 Jan 2027 Demo Seaview Apartment Demo Guest One 62,723.86 ALL 7,226.25 ALL 55,497.61 ALL 64,498.60 ALL"
+ },
+ {
+  "id": "OV1",
+  "what": "Overview tiles equal the database counts",
+  "ok": true,
+  "detail": "{'bookings to confirm': 0, 'gone from the calendar': 1, 'stays without an amount': 3, 'invoice drafts to check': 1}"
+ },
+ {
+  "id": "S.before.2026",
+  "what": "income page 2026: monthly and yearly totals equal own sum (gross 49,334.33, net 49,334.33)",
+  "ok": true,
+  "detail": "{'2026-12': ['0.01', '49,334.33', '0.00', '49,334.33']}"
+ },
+ {
+  "id": "X.before.2026",
+  "what": "Excel 2026: Summary and Months figures equal own sum",
+  "ok": true,
+  "detail": "summary gross=49334.33 net=49334.33; content-type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; disposition=attachment; filename=\"income-host1-2026.xlsx\""
+ },
+ {
+  "id": "X.before.2026.numeric",
+  "what": "Excel money cells are numbers, not text",
+  "ok": true,
+  "detail": "{'float', 'int'}"
+ },
+ {
+  "id": "S.before.2027",
+  "what": "income page 2027: monthly and yearly totals equal own sum (gross 191,724.86, net 182,448.60)",
+  "ok": true,
+  "detail": "{'2027-01': ['0.02', '72,724.86', '8,226.26', '64,498.60'], '2027-02': ['0.01', '103,000.00', '0.00', '103,000.00'], '2027-08': ['0.01', '7,000.00', '1,050.00', '5,950.00'], '2027-06': ['0.01', '9,000.00', '0.00', '9,000.00']}"
+ },
+ {
+  "id": "X.before.2027",
+  "what": "Excel 2027: Summary and Months figures equal own sum",
+  "ok": true,
+  "detail": "summary gross=191724.86 net=182448.6; content-type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; disposition=attachment; filename=\"income-host1-2027.xlsx\""
+ },
+ {
+  "id": "X.before.2027.numeric",
+  "what": "Excel money cells are numbers, not text",
+  "ok": true,
+  "detail": "{'float', 'int'}"
+ },
+ {
+  "id": "L1.cancel-no",
+  "what": "sent invoice: cancel without the tick is refused (409) and nothing changes",
+  "ok": true,
+  "detail": "409 active"
+ },
+ {
+  "id": "L2.price-no",
+  "what": "price change without the tick is refused, price unchanged",
+  "ok": true,
+  "detail": "409 10000000"
+ },
+ {
+  "id": "L3.extra-no",
+  "what": "extra without the tick is refused, none added",
+  "ok": true,
+  "detail": "409 7->7"
+ },
+ {
+  "id": "L4.notes",
+  "what": "a note-only change on an invoiced booking needs no tick",
+  "ok": true,
+  "detail": "303"
+ },
+ {
+  "id": "L2.price-yes",
+  "what": "price change with the tick is saved and says to correct the invoice",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "L3.extra-yes",
+  "what": "extra with the tick is saved",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "L1.cancel-yes",
+  "what": "cancel with the tick works",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "L5.a1",
+  "what": "invoice of a1 stays 'sent' and unchanged",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "L5.a2",
+  "what": "invoice of a2 stays 'sent' and unchanged",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "L5.b3",
+  "what": "invoice of b3 stays 'sent' and unchanged",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "L5.banner",
+  "what": "the sent invoice page says the booking was changed after sending",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "L6.cancelled",
+  "what": "income 2027: cancelled-but-invoiced stay is named, with its invoice state",
+  "ok": true,
+  "detail": "not counted The totals below may be too low until these are settled (a price, an exchange rate for EUR, a confirmed stay, or a correction): Demo Guest One, Demo Seaview Apartment, 30 Dec 2026 to 04 Jan 2027 : This cancelled booking has an invoice (sent). Correct it with the provider or your accounta"
+ },
+ {
+  "id": "L6.changed",
+  "what": "income sheet notes the changed amounts against the sent invoice",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "S.after.2026",
+  "what": "income page 2026: monthly and yearly totals equal own sum (gross 49,834.33, net 49,834.33)",
+  "ok": true,
+  "detail": "{'2026-12': ['0.01', '49,834.33', '0.00', '49,834.33']}"
+ },
+ {
+  "id": "X.after.2026",
+  "what": "Excel 2026: Summary and Months figures equal own sum",
+  "ok": true,
+  "detail": "summary gross=49834.33 net=49834.33; content-type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; disposition=attachment; filename=\"income-host1-2026.xlsx\""
+ },
+ {
+  "id": "X.after.2026.numeric",
+  "what": "Excel money cells are numbers, not text",
+  "ok": true,
+  "detail": "{'float', 'int'}"
+ },
+ {
+  "id": "S.after.2027",
+  "what": "income page 2027: monthly and yearly totals equal own sum (gross 149,001.00, net 146,950.99)",
+  "ok": true,
+  "detail": "{'2027-02': ['0.01', '123,000.00', '0.00', '123,000.00'], '2027-08': ['0.01', '7,000.00', '1,050.00', '5,950.00'], '2027-01': ['0.01', '10,001.00', '1,000.01', '9,000.99'], '2027-06': ['0.01', '9,000.00', '0.00', '9,000.00']}"
+ },
+ {
+  "id": "X.after.2027",
+  "what": "Excel 2027: Summary and Months figures equal own sum",
+  "ok": true,
+  "detail": "summary gross=149001 net=146950.99; content-type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; disposition=attachment; filename=\"income-host1-2027.xlsx\""
+ },
+ {
+  "id": "X.after.2027.numeric",
+  "what": "Excel money cells are numbers, not text",
+  "ok": true,
+  "detail": "{'float', 'int'}"
+ },
+ {
+  "id": "Z1",
+  "what": "import warns that dates changed on a booking with a sent invoice",
+  "ok": true,
+  "detail": "ause this app does not read repeating entries. Add those dates by hand. 1 entry was skipped because it has no usable dates. The dates of a booking changed (11 Feb 2027 to 15 Feb 2027) and it already has an invoice that was approved or sent. The invoice was not changed. Check it with your accountant."
+ },
+ {
+  "id": "Z2",
+  "what": "dates did change (2027-02-11..15) and the invoice is still 'sent'",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "Z3",
+  "what": "the sent invoice page tells that the booking changed after sending",
+  "ok": true,
+  "detail": "Stay: 11 Feb 2027 to 15 Feb 2027 Open the booking Payment: Card Lines Descriptio"
+ },
+ {
+  "id": "Z4",
+  "what": "the income sheet still shows the stay (counted by its paid date)",
+  "ok": true,
+  "detail": ""
+ }
+]

@@ -209,7 +209,8 @@ def test_the_bot_does_not_clear_the_flag_but_the_host_does(demo_db):
     assert service.send_draft(demo_db, conversation, draft["id"], "Hello there")
     assert flag() == 0
     service.flag(demo_db, conversation, "Again.")
-    service.mark_handled(demo_db, conversation)
+    seen = demo_db.execute("SELECT MAX(id) FROM messages").fetchone()[0]
+    assert service.mark_handled(demo_db, conversation, seen)
     assert flag() == 0
     service.flag(demo_db, conversation, "Again.")
     assert service.write_reply(demo_db, conversation, "Done by hand")
@@ -352,7 +353,7 @@ def test_page_actions_redirect_with_303(demo_db, client):
     assert post(client, f"{base}/mode", mode="auto").status_code == 303
     assert post(client, f"{base}/booking", booking_id="").status_code == 303
     assert post(client, f"{base}/booking", booking_id="2").status_code == 303
-    assert post(client, f"{base}/handled").status_code == 303
+    assert post(client, f"{base}/handled", seen=9999).status_code == 303
     assert post(client, f"{base}/property", property_id=1).status_code == 303
     assert rows(demo_db, 1, status="sent", direction="out")
 

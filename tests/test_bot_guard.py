@@ -81,6 +81,10 @@ def refund_client():
     return FakeClient(response(answer_json(reply="Sure, we can refund you.", needs_host=False)))
 
 
+def last_id(db):
+    return db.execute("SELECT MAX(id) FROM messages").fetchone()[0]
+
+
 def flagged(db, conversation):
     sql = "SELECT needs_host FROM conversations WHERE id = ?"
     return db.execute(sql, (conversation,)).fetchone()[0]
@@ -138,7 +142,7 @@ def test_a_waiting_conversation_gets_drafts_only_in_auto_mode(demo_db, client):
     assert result == "draft"
     assert rows(demo_db, conversation, status="sent", direction="out") == []
     assert "Automatic replies are paused" in client.get(f"/messages/{conversation}").text
-    service.mark_handled(demo_db, conversation)
+    assert service.mark_handled(demo_db, conversation, last_id(demo_db))
     again = service.handle_guest_message(
         demo_db, conversation, "Where is parking again?", responder=claude(FakeClient())
     )
@@ -148,3 +152,34 @@ def test_a_waiting_conversation_gets_drafts_only_in_auto_mode(demo_db, client):
 def test_the_pause_note_is_not_shown_for_a_conversation_that_is_not_waiting(demo_db, client):
     conversation = new_conversation(demo_db, mode="auto")
     assert "Automatic replies are paused" not in client.get(f"/messages/{conversation}").text
+
+
+def test_a_handled_price_question_does_not_block_the_next_harmless_one(demo_db, client):
+    conversation = new_conversation(demo_db, mode="auto")
+    service.handle_guest_message(
+        demo_db, conversation, "Can I get a refund?", responder=claude(refund_client())
+    )
+    path = f"/messages/{conversation}"
+    assert f'name="seen" value="{last_id(demo_db)}"' in client.get(path).text
+    client.post(f"{path}/handled", data={"seen": last_id(demo_db)})
+    assert flagged(demo_db, conversation) == 0
+    after = service.handle_guest_message(
+        demo_db, conversation, "Where is parking?", responder=claude(FakeClient())
+    )
+    assert after == "sent"
+    new_ask = service.handle_guest_message(
+        demo_db, conversation, "And a discount?", responder=claude(refund_client())
+    )
+    assert new_ask == "draft" and flagged(demo_db, conversation) == 1
+
+
+def test_a_message_the_host_has_not_seen_cannot_be_marked_as_handled(demo_db, client):
+    conversation = new_conversation(demo_db, mode="auto")
+    service.handle_guest_message(
+        demo_db, conversation, "Can I get a refund?", responder=claude(refund_client())
+    )
+    seen = last_id(demo_db)
+    service.receive(demo_db, conversation, "And please cancel Sunday.")
+    answer = client.post(f"/messages/{conversation}/handled", data={"seen": seen})
+    assert answer.status_code == 409 and "wrote again" in answer.text
+    assert flagged(demo_db, conversation) == 1

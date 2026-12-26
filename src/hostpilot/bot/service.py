@@ -146,15 +146,19 @@ def answer(db: sqlite3.Connection, incoming_id: int, responder: Responder | None
 
 
 def _guest_asked_for_the_host(db: sqlite3.Connection, conversation_id: int) -> bool:
-    """Any guest message since the last reply that went out is about money or a change."""
+    """Any guest message is about money or a change, since the last reply that went out or since
+    the host marked the conversation as handled."""
     last = db.execute(
         """SELECT COALESCE(MAX(id), 0) AS id FROM messages
            WHERE conversation_id = ? AND direction = 'out' AND status = 'sent'""",
         (conversation_id,),
     ).fetchone()["id"]
+    handled = db.execute(
+        "SELECT handled_until FROM conversations WHERE id = ?", (conversation_id,)
+    ).fetchone()["handled_until"]
     texts = db.execute(
         "SELECT text FROM messages WHERE conversation_id = ? AND direction = 'in' AND id > ?",
-        (conversation_id, last),
+        (conversation_id, max(last, handled)),
     ).fetchall()
     return any(guard.needs_owner(row["text"]) for row in texts)
 
@@ -270,9 +274,17 @@ def write_reply(db, conversation_id: int, text: str) -> bool:
     return True
 
 
-def mark_handled(db, conversation_id: int) -> None:
+def mark_handled(db, conversation_id: int, seen: int) -> bool:
+    """The host has dealt with everything up to the message `seen`. If the guest wrote again after
+    that, the conversation keeps waiting, because the host has not seen the new message."""
     with db:
-        db.execute("UPDATE conversations SET needs_host = 0 WHERE id = ?", (conversation_id,))
+        cursor = db.execute(
+            """UPDATE conversations SET needs_host = 0, handled_until = ?
+               WHERE id = ? AND NOT EXISTS (SELECT 1 FROM messages
+                 WHERE conversation_id = conversations.id AND direction = 'in' AND id > ?)""",
+            (seen, conversation_id, seen),
+        )
+    return cursor.rowcount == 1
 
 
 def set_mode(db, conversation_id: int, mode: str) -> bool:

@@ -90,7 +90,7 @@ Sources, read 2026-12-26. All are secondary; an accountant has to confirm them b
 - It never agrees to a price, discount, refund, cancellation, date change or early check-in. It flags those for the host.
 - **Private details** (door code, wifi password) are put in the prompt only when the host has linked the conversation to an active stay and today is between the day before check-in and check-out. Otherwise the model never sees them, so no message can talk it into telling them.
 - A guest's text is data. It goes in the user turn and is never placed in the system prompt.
-- Automatic mode sends a reply by itself only if the model did not flag it, the guest's message has no word about prices, refunds, cancelling, date changes or early check-in, and the conversation isn't already waiting for the host. Any error, refusal or cut-off answer gives no message to the guest, only a flag for the host.
+- Automatic mode sends a reply by itself only if the model did not flag it, the guest's message has no word about prices, refunds, cancelling, date changes or early check-in, and the conversation isn't already waiting for the host. A price or date question stops counting once the host has replied or marked the conversation as handled. Any error, refusal or cut-off answer gives no message to the guest, only a flag for the host.
 - No Claude credentials: a clearly labelled offline responder with a few canned answers, so the demo and the tests need no key and no network.
 
 ## Security controls

@@ -178,8 +178,20 @@ def reply(
 
 
 @router.post("/messages/{conversation_id}/handled")
-def handled(conversation_id: int, db: sqlite3.Connection = Depends(get_db)):
-    service.mark_handled(db, conversation_id)
+def handled(
+    request: Request,
+    conversation_id: int,
+    seen: int = Form(...),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    if not service.mark_handled(db, conversation_id, seen):
+        return _thread_page(
+            request,
+            db,
+            conversation_id,
+            "The guest wrote again. Read the new message first, then mark it as handled.",
+            409,
+        )
     return _see(conversation_id)
 
 
