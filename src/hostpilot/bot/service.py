@@ -5,8 +5,10 @@ A database transaction is never open while a responder runs."""
 
 import logging
 import sqlite3
+from dataclasses import replace
 
 from .. import config
+from . import guard
 from .access import Access, private_access
 from .models import BookingFacts, Reply, ReplyContext, Responder, Turn, failure
 from .responders import get_responder
@@ -143,6 +145,20 @@ def answer(db: sqlite3.Connection, incoming_id: int, responder: Responder | None
     return _save_reply(db, conversation_id, incoming_id, reply)
 
 
+def _guest_asked_for_the_host(db: sqlite3.Connection, conversation_id: int) -> bool:
+    """Any guest message since the last reply that went out is about money or a change."""
+    last = db.execute(
+        """SELECT COALESCE(MAX(id), 0) AS id FROM messages
+           WHERE conversation_id = ? AND direction = 'out' AND status = 'sent'""",
+        (conversation_id,),
+    ).fetchone()["id"]
+    texts = db.execute(
+        "SELECT text FROM messages WHERE conversation_id = ? AND direction = 'in' AND id > ?",
+        (conversation_id, last),
+    ).fetchall()
+    return any(guard.needs_owner(row["text"]) for row in texts)
+
+
 def _save_reply(
     db: sqlite3.Connection, conversation_id: int, incoming_id: int, reply: Reply
 ) -> str:
@@ -150,9 +166,10 @@ def _save_reply(
         db.execute("BEGIN IMMEDIATE")
         if _latest_incoming(db, conversation_id) != incoming_id:
             return "stale"
-        mode = db.execute(
-            "SELECT mode FROM conversations WHERE id = ?", (conversation_id,)
-        ).fetchone()["mode"]
+        state = db.execute(
+            "SELECT mode, needs_host FROM conversations WHERE id = ?", (conversation_id,)
+        ).fetchone()
+        mode = state["mode"]
         if not reply.reply:
             db.execute(
                 """INSERT INTO messages (conversation_id, direction, text, status, author,
@@ -161,7 +178,11 @@ def _save_reply(
             )
             db.execute("UPDATE conversations SET needs_host = 1 WHERE id = ?", (conversation_id,))
             return "flagged"
-        status = "sent" if mode == "auto" and not reply.needs_host else "draft"
+        if not reply.needs_host and _guest_asked_for_the_host(db, conversation_id):
+            reply = replace(reply, needs_host=True, reason=guard.REASON)
+        # A guest who already waits for the host gets drafts only, whatever the mode.
+        waiting = bool(state["needs_host"])
+        status = "sent" if mode == "auto" and not reply.needs_host and not waiting else "draft"
         db.execute(
             """INSERT INTO messages (conversation_id, direction, text, status, author, language,
                reason, created_at) VALUES (?, 'out', ?, ?, ?, ?, ?, ?)""",
