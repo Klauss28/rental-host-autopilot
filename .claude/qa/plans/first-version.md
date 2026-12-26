@@ -2,7 +2,7 @@
 
 Covers: the whole first version of the dashboard as a user meets it: hosts and properties, iCal import, prices and extras, invoice drafts to the fake provider, income sheet and exports, locked-invoice rules, reply bot (offline responder), webhook and security rules (SEC-1 to SEC-8), layout at 1024 px and 375 px.
 Environments: local only (own database, own port).
-Setup:
+Setup: `python .claude/qa/scripts/run_all.py` does all of this. By hand:
 
 ```
 PYTHONPATH=<worktree>/src HOSTPILOT_BOT=offline HOSTPILOT_TODAY=2026-12-26 HOSTPILOT_DB=<tmp>/main.db \
