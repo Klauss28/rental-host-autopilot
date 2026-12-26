@@ -83,7 +83,9 @@ def test_only_active_stays_count_and_other_hosts_are_left_out(db):
     add_booking(db, prop, "2026-05-12", "2026-05-13", status="missing", room=None)
     add_booking(db, other_prop, "2026-05-01", "2026-05-03", room=99_999)
     sheet = income.build_sheet(db, host, 2026)
-    assert (sheet.gross, len(sheet.rows), sheet.missing) == (10_000, 1, [])
+    assert (sheet.gross, len(sheet.rows)) == (10_000, 1)
+    # Only the unconfirmed booking and the stay gone from the calendar are named.
+    assert [m.booking_id for m in sheet.missing] == [3, 5]
 
 
 def test_missing_stays_are_named_with_their_reason(db):
@@ -205,7 +207,7 @@ def test_xlsx_survives_control_characters(db):
 def test_exports_say_which_stays_are_missing(demo_db):
     sheet = income.build_sheet(demo_db, 1, 2026)
     text = export.to_csv(sheet).decode("utf-8-sig")
-    assert "Stays not counted (no price or no rate),1" in text
+    assert "Entries not counted,1" in text
     assert "price in EUR and no exchange rate" in text
     book = load_workbook(io.BytesIO(export.to_xlsx(sheet)))
     assert [c.value for c in book["Not counted"][2]][0] == 2
@@ -225,3 +227,70 @@ def test_individual_exports_carry_the_estimate_and_the_date(demo_db):
     assert "Estimated DIVA tax ALL (an estimate: 15% of net),2706.83" in text
     assert "Declaration line ALL,50000.00" in text
     assert "Due date,2027-03-31" in text
+
+
+def add_invoice(db, booking, status, total):
+    with db:
+        db.execute(
+            """INSERT INTO invoices (booking_id, status, doc_id, payment_type, total_cents,
+               created_at) VALUES (?, ?, ?, 'CASH', ?, '2026-01-01T00:00:00')""",
+            (booking, status, f"doc-{booking}-{status}", total),
+        )
+
+
+def test_everything_left_out_is_named_with_a_reason(db):
+    host = add_host(db)
+    prop = add_property(db, host)
+    add_booking(db, prop, "2026-05-01", "2026-05-03", room=10_000)
+    unconfirmed = add_booking(db, prop, "2026-05-04", "2026-05-05", kind="unconfirmed", room=None)
+    gone = add_booking(db, prop, "2026-05-06", "2026-05-07", status="missing", room=5000)
+    quiet_block = add_booking(db, prop, "2026-05-08", "2026-05-09", kind="block", room=None)
+    quiet_cancelled = add_booking(db, prop, "2026-05-10", "2026-05-11", status="cancelled")
+    draft_cancelled = add_booking(db, prop, "2026-05-12", "2026-05-13", status="cancelled")
+    sent_cancelled = add_booking(db, prop, "2026-05-14", "2026-05-15", status="cancelled")
+    approved_block = add_booking(db, prop, "2026-05-16", "2026-05-17", kind="block", room=None)
+    later_year = add_booking(db, prop, "2027-05-04", "2027-05-05", kind="unconfirmed", room=None)
+    add_invoice(db, draft_cancelled, "draft", 100)
+    add_invoice(db, sent_cancelled, "sent", 100)
+    add_invoice(db, approved_block, "approved", 100)
+    sheet = income.build_sheet(db, host, 2026)
+    named = {m.booking_id: m.reason for m in sheet.missing}
+    assert sorted(named) == sorted([unconfirmed, gone, sent_cancelled, approved_block])
+    assert "Not confirmed" in named[unconfirmed]
+    assert "Gone from the calendar" in named[gone]
+    assert "invoice (sent)" in named[sent_cancelled] and "accountant" in named[sent_cancelled]
+    assert "block" in named[approved_block] and "(approved)" in named[approved_block]
+    assert quiet_block not in named and quiet_cancelled not in named
+    assert draft_cancelled not in named and later_year not in named
+    assert sheet.gross == 10_000
+    assert [m.booking_id for m in income.build_sheet(db, host, 2027).missing] == [later_year]
+    csv_text = export.to_csv(sheet).decode("utf-8-sig")
+    assert "Entries not counted,4" in csv_text and f"/bookings/{gone}" in csv_text
+
+
+def test_a_changed_amount_after_the_invoice_gets_a_note_with_both_amounts(db):
+    host = add_host(db)
+    prop = add_property(db, host)
+    changed = add_booking(db, prop, "2026-05-01", "2026-05-03", room=10_000)
+    same = add_booking(db, prop, "2026-06-01", "2026-06-03", room=20_000)
+    draft = add_booking(db, prop, "2026-07-01", "2026-07-03", room=30_000)
+    add_invoice(db, changed, "sent", 9_000)
+    add_invoice(db, same, "unknown", 20_000)
+    add_invoice(db, draft, "approved", 1)
+    notes = {r.booking_id: r.note for r in income.build_sheet(db, host, 2026).rows}
+    assert "this sheet 100.00 ALL, invoice 90.00 ALL" in notes[changed]
+    assert notes[same] == "" and notes[draft] == ""
+    sheet = income.build_sheet(db, host, 2026)
+    assert "invoice 90.00 ALL" in export.to_csv(sheet).decode("utf-8-sig")
+    book = load_workbook(io.BytesIO(export.to_xlsx(sheet)))
+    assert any("invoice 90.00 ALL" in str(c.value) for row in book["Bookings"] for c in row)
+
+
+def test_xlsx_numbers_are_written_from_decimals_not_floats(demo_db):
+    import zipfile
+
+    data = export.to_xlsx(income.build_sheet(demo_db, 2, 2026))
+    xml = zipfile.ZipFile(io.BytesIO(data)).read("xl/worksheets/sheet2.xml").decode()
+    assert "<v>16456</v>" in xml and "<v>2178</v>" in xml  # exact, no float text
+    cell = load_workbook(io.BytesIO(data))["Bookings"]["H2"]
+    assert cell.data_type == "n" and cell.number_format == "#,##0.00"

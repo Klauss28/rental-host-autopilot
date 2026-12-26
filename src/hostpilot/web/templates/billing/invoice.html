@@ -49,6 +49,10 @@
   <tfoot><tr><td colspan="5">Total</td><td class="num">{{ invoice.total_cents|money }}</td></tr></tfoot>
 </table></div>
 
+{% if free_extras %}
+<p class="note warn">Left out because the price is 0: {{ free_extras|join(", ") }}. A free extra gets no invoice line.</p>
+{% endif %}
+
 <h2>Per VAT rate</h2>
 <div class="scroll"><table>
   <thead><tr><th>VAT rate</th><th class="num">Net</th><th class="num">VAT</th><th class="num">Total</th></tr></thead>

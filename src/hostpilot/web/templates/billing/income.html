@@ -29,8 +29,8 @@
 
 {% if sheet.missing %}
 <section class="note bad" role="alert" aria-labelledby="missing-title">
-  <h3 id="missing-title">{{ sheet.missing|length }} stay{{ "" if sheet.missing|length == 1 else "s" }} not counted</h3>
-  <p>The totals below are too low until these have a price (and an exchange rate for EUR):</p>
+  <h3 id="missing-title">{{ sheet.missing|length }} entr{{ "y" if sheet.missing|length == 1 else "ies" }} not counted</h3>
+  <p>The totals below may be too low until these are settled (a price, an exchange rate for EUR, a confirmed stay, or a correction):</p>
   <ul>
   {% for m in sheet.missing %}
     <li><a href="/bookings/{{ m.booking_id }}">{{ m.guest or "No guest name" }}, {{ m.property_name }}, {{ m.check_in|day }} to {{ m.check_out|day }}</a>: {{ m.reason }}</li>
@@ -63,7 +63,7 @@
     <tr><td>{{ m.month }}</td><td class="num">{{ m.stays }}</td><td class="num">{{ m.gross|money }}</td><td class="num">{{ m.commission|money }}</td><td class="num">{{ m.net|money }}</td><td class="num">{{ m.running_net|money }}</td></tr>
   {% endfor %}
   </tbody>
-  <tfoot><tr><td colspan="2">Year</td><td class="num">{{ sheet.gross|money }}</td><td class="num">{{ sheet.commission|money }}</td><td class="num">{{ sheet.net|money }}</td><td></td></tr></tfoot>
+  <tfoot><tr><td colspan="2">Year{% if sheet.missing %} ({{ sheet.missing|length }} not counted){% endif %}</td><td class="num">{{ sheet.gross|money }}</td><td class="num">{{ sheet.commission|money }}</td><td class="num">{{ sheet.net|money }}</td><td></td></tr></tfoot>
 </table></div>
 {% else %}
 <p>No stay counts in {{ year }} yet.</p>

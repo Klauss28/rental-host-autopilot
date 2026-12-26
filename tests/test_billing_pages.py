@@ -181,7 +181,7 @@ def test_income_page_for_an_individual(demo_db, client):
     assert "Demo Anna" in html and "21,230.00 ALL" in html
     assert "Estimated DIVA tax: <b>2,706.83 ALL</b>" in html and "an estimate" in html
     assert "50,000.00 ALL" in html and "31 Mar 2027" in html
-    assert "1 stay not counted" in html and "Demo Luca" in html
+    assert "1 entry not counted" in html and "Demo Luca" in html
     assert 'for="host"' in html and 'for="year"' in html
     assert_page_is_safe(html)
 
@@ -219,3 +219,18 @@ def test_export_downloads(demo_db, client):
     xlsx = client.get("/income/export.xlsx?host=2&year=2026")
     assert xlsx.status_code == 200 and xlsx.content[:2] == b"PK"
     assert "spreadsheetml" in xlsx.headers["content-type"]
+
+
+def test_draft_page_names_the_free_extras_left_out(demo_db, client):
+    from test_billing_support import add_extra
+
+    add_extra(demo_db, 5, "drinks", "Welcome drink", 1, 0, "2026-12-31")
+    html = client.get(make_invoice(client)).text
+    assert "Left out because the price is 0: Welcome drink" in html
+    assert "27,200.00 ALL" in html
+
+
+def test_income_page_counts_the_entries_left_out(demo_db, client):
+    html = client.get("/income?host=1&year=2026").text
+    assert "1 entry not counted" in html and "Year (1 not counted)" in html
+    assert 'href="/bookings/2"' in html

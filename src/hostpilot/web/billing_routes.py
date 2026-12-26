@@ -112,6 +112,12 @@ def _detail(
     fresh = invoices.freshness(db, invoice) if open_state else None
     final_state = invoice["status"] in ("sent", "sending", "unknown")
     changed_after = invoices.freshness(db, invoice) if final_state else None
+    free_extras: list[str] = []
+    if open_state:
+        try:
+            free_extras = invoices.build_draft(db, invoice["booking_id"]).free_extras
+        except invoices.NotInvoiceable:
+            pass
     is_test = invoice["provider"] == "fake" or str(invoice["fiscal_ref"] or "").startswith("TEST-")
     return page(
         request,
@@ -121,6 +127,7 @@ def _detail(
         lines=lines,
         rate_totals=invoices.rate_totals(lines),
         fresh=fresh,
+        free_extras=free_extras,
         changed_after=changed_after,
         labels=STATUS_LABELS,
         payment_types=invoices.PAYMENT_TYPES,

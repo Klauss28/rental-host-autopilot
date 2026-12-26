@@ -397,3 +397,17 @@ def test_result_that_arrives_after_a_manual_settlement_changes_nothing(db, appro
     sending._finish(db, approved, ProviderResult("failed", None, "late"))
     row = status(db, approved)
     assert (row["status"], row["fiscal_ref"]) == ("sent", "BY-HAND")
+
+
+def test_the_client_ignores_proxy_settings_from_the_environment(db, approved, monkeypatch):
+    seen = {}
+    real = httpx.Client
+
+    def spy(**kwargs):
+        seen.update(kwargs)
+        return real(**kwargs)
+
+    monkeypatch.setattr(providers.httpx, "Client", spy)
+    monkeypatch.setenv("HTTPS_PROXY", "http://proxy.example.test:3128")
+    sending.send(db, approved, make_provider(reply(200, {"fic": "F"})))
+    assert seen["trust_env"] is False and seen["follow_redirects"] is False
