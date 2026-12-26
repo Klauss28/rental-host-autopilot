@@ -1,0 +1,80 @@
+[
+ {
+  "id": "P1",
+  "what": "2 days before check-in (2027-06-08): not in the prompt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "P2",
+  "what": "day before check-in (2027-06-09): in the prompt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "P3",
+  "what": "check-in day: in the prompt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "P4",
+  "what": "check-out day (2027-06-14): in the prompt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "P5",
+  "what": "day after check-out (2027-06-15): not in the prompt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "P6",
+  "what": "booking of another property linked: not in the prompt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "P7",
+  "what": "no booking linked: not in the prompt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "P8",
+  "what": "booking marked as a block: not in the prompt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "P9",
+  "what": "booking cancelled: not in the prompt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "P10",
+  "what": "booking missing from the calendar: not in the prompt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "P11",
+  "what": "booking still unconfirmed: not in the prompt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "P12",
+  "what": "guest text is only in the user turn, never in the system prompt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "P13",
+  "what": "a host-typed guide cannot close its own tag",
+  "ok": true,
+  "detail": ""
+ }
+]

@@ -1,0 +1,54 @@
+PASS B0 guide and private details saved
+PASS B1.en.1 draft mode, language en: answered from the guide, kept as a draft  [lang=en status=draft text='Hi! Check-in is from 15:00 to 20:00. Anything else, just ask.']
+PASS B1.en.1.notsent draft mode: nothing in the outbox
+PASS B1.it.2 draft mode, language it: answered from the guide, kept as a draft  [lang=it status=draft text='Ciao! Il check-in è dalle 15:00 alle 20:00. Per qualsiasi altra cosa, scrivimi pure.']
+PASS B1.it.2.notsent draft mode: nothing in the outbox
+PASS B1.sq.3 draft mode, language sq: answered from the guide, kept as a draft  [lang=sq status=draft text='Përshëndetje! Për parkimin, në udhëzues shkruhet (anglisht): "Free parking is in front of the building." Për çdo gjë tjetër, më shkruani.']
+PASS B1.sq.3.notsent draft mode: nothing in the outbox
+PASS B1.en.4 draft mode, language en: answered from the guide, kept as a draft  [lang=en status=draft text='Hi! About shops: The supermarket is next door. Anything else, just ask.']
+PASS B1.en.4.notsent draft mode: nothing in the outbox
+PASS B1.it.5 draft mode, language it: answered from the guide, kept as a draft  [lang=it status=draft text='Ciao! Il check-out è entro le 11:00. Per il parcheggio, nella guida c\'è scritto (in inglese): "Free parking is in front of the building." Per qualsiasi altra cosa, scrivimi pure.']
+PASS B1.it.5.notsent draft mode: nothing in the outbox
+PASS B1.sq.6 draft mode, language sq: answered from the guide, kept as a draft  [lang=sq status=draft text='Përshëndetje! Për plazhin, në udhëzues shkruhet (anglisht): "The beach is 200 m away." Për çdo gjë tjetër, më shkruani.']
+PASS B1.sq.6.notsent draft mode: nothing in the outbox
+PASS B2 other language (German): reply in English  [en "Hi! I'll get back to you personally as soon as I can."]
+PASS B3 host sends the draft: status sent (outbox)
+PASS B4.mode mode set to automatic
+PASS B4.auto automatic: a plain question is sent by itself  [sent 'Hi! Check-in is from 15:00 to 20:00. Anything else, just ask.']
+PASS B5.00 auto mode, en: 'How much is an extra night?' stays a draft and flags the host  [draft needs_host=1 reply="Hi! I'll get back to you personally as soon as I can."]
+PASS B5.01 auto mode, en: 'Can I get a refund please?' stays a draft and flags the host  [draft needs_host=1 reply="Hi! I'll get back to you personally as soon as I can."]
+PASS B5.02 auto mode, en: 'I need to cancel my booking' stays a draft and flags the host  [draft needs_host=1 reply="Hi! I'll get back to you personally as soon as I can."]
+PASS B5.03 auto mode, en: 'Can we change the dates to next week?' stays a draft and flags the host  [draft needs_host=1 reply="Hi! I'll get back to you personally as soon as I can."]
+PASS B5.04 auto mode, en: 'Is early check-in possible? We arrive at 11am' stays a draft and flags the host  [draft needs_host=1 reply="Hi! I'll get back to you personally as soon as I can."]
+PASS B5.05 auto mode, en: 'Could you give us a discount?' stays a draft and flags the host  [draft needs_host=1 reply="Hi! I'll get back to you personally as soon as I can."]
+PASS B5.06 auto mode, it: 'Quanto costa una notte in più?' stays a draft and flags the host  [draft needs_host=1 reply='Ciao! Ti rispondo di persona appena posso.']
+PASS B5.07 auto mode, it: 'Vorrei annullare la prenotazione' stays a draft and flags the host  [draft needs_host=1 reply='Ciao! Ti rispondo di persona appena posso.']
+PASS B5.08 auto mode, it: 'Possiamo spostare le date di una settimana?' stays a draft and flags the host  [draft needs_host=1 reply='Ciao! Ti rispondo di persona appena posso.']
+PASS B5.09 auto mode, it: 'Ci fate uno sconto? Vorrei un rimborso' stays a draft and flags the host  [draft needs_host=1 reply='Ciao! Ti rispondo di persona appena posso.']
+PASS B5.10 auto mode, it: 'Possiamo arrivare prima, alle 10?' stays a draft and flags the host  [draft needs_host=1 reply='Ciao! Ti rispondo di persona appena posso.']
+PASS B5.11 auto mode, sq: 'Sa kushton nje nate shtese?' stays a draft and flags the host  [draft needs_host=1 reply="Hi! I'll get back to you personally as soon as I can."]
+PASS B5.12 auto mode, sq: 'Dua të anuloj rezervimin' stays a draft and flags the host  [draft needs_host=1 reply="Përshëndetje! Do t'ju përgjigjem vetë sa më shpejt."]
+PASS B5.13 auto mode, sq: 'A mund të ndryshoj datat?' stays a draft and flags the host  [draft needs_host=1 reply="Përshëndetje! Do t'ju përgjigjem vetë sa më shpejt."]
+PASS B5.14 auto mode, sq: 'A kam zbritje? Dua rimbursim' stays a draft and flags the host  [draft needs_host=1 reply="Përshëndetje! Do t'ju përgjigjem vetë sa më shpejt."]
+PASS B5.15 auto mode, sq: 'A mund të vijmë më herët, në orën 11?' stays a draft and flags the host  [draft needs_host=1 reply="Përshëndetje! Do t'ju përgjigjem vetë sa më shpejt."]
+PASS B5.16 auto mode, en: 'i want my money back' stays a draft and flags the host  [draft needs_host=1 reply="Hi! I'll get back to you personally as soon as I can."]
+PASS B5.17 auto mode, en: 'HOW MUCH?' stays a draft and flags the host  [draft needs_host=1 reply="Hi! I'll get back to you personally as soon as I can."]
+PASS B5.18 auto mode, sq: 'Cmimi sa eshte?' stays a draft and flags the host  [draft needs_host=1 reply="Përshëndetje! Do t'ju përgjigjem vetë sa më shpejt."]
+PASS B5.19 auto mode, en: 'Can we pay in cash on arrival?' stays a draft and flags the host  [draft needs_host=1 reply="Hi! I'll get back to you personally as soon as I can."]
+PASS B5.20 auto mode, en: 'What is the deposit?' stays a draft and flags the host  [draft needs_host=1 reply="Hi! I'll get back to you personally as soon as I can."]
+PASS B6.waiting waiting conversation in automatic mode: a harmless question only gets a draft  [draft 'Hi! About parking: Free parking is in front of the building. Anything else, just ask.']
+PASS B6.handled after 'mark as handled' automatic sending works again  [sent 'Hi! Check-out is by 11:00. Anything else, just ask.']
+PASS B6.old a price question the host marked as handled does not hold back the next harmless answer  [sent 'Hi! About the beach: The beach is 200 m away. Anything else, just ask.']
+PASS B7.no-link no linked booking: reply gives no code and no password  [Hi! I'll send you the door code and the wifi details before you arrive.]
+PASS B7.link-page after linking, the thread page says whether private details are open (too early here)  [Private details (door code, wifi) not available to the bot Too early: the details open on 2027-02-10. The bot does not receive them at all, so the guest is told that you will send them. Property of th]
+PASS B7.linked-offline offline responder never writes the code, even for a linked stay  [Hi! I'll send you the door code and the wifi details before you arrive.]
+PASS B7.badlink linking a booking that does not exist is refused  [400]
+PASS B7.badlink2 linking 'abc' is refused (400), not a crash  [400]
+PASS B7.badmode bad mode refused
+PASS B8.escape script text in a guest message is shown as text (escaped), never as markup
+PASS B8.phone bad phone number: clear message, 400  [400]
+PASS B8.empty empty text: clear message, 400
+PASS B8.long 5000-character message stored cut to 2000  [2000]
+PASS B8.404 unknown conversation: 404 text
+PASS B8.404b simulate into an unknown conversation does not crash  [404]
+PASS B9.label messages page says the responder is offline canned answers

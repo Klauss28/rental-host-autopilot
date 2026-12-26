@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ host.name }}{% endblock %}
+{% block content %}
+<p><a href="/properties">All properties</a></p>
+<h1>{{ host.name }}</h1>
+<form class="box" method="post" action="/hosts/{{ host.id }}">
+  <label for="host-name">Name</label>
+  <input id="host-name" name="name" value="{{ values.get('name', '') }}" maxlength="120" required>
+  <label for="host-mode">Kind of host</label>
+  <select id="host-mode" name="tax_mode" aria-describedby="host-mode-help">
+    {% for key, label in tax_modes.items() %}<option value="{{ key }}"{% if values.get('tax_mode') == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <p><small id="host-mode-help">An individual has no business and gets no fiscal invoices: only the yearly income paper (DIVA). A business has a NIPT and gets one invoice draft per stay. Changing this changes the income sheet for every year; invoices already made are not changed.</small></p>
+  <label for="host-nipt">NIPT (business only)</label>
+  <input id="host-nipt" name="nipt" value="{{ values.get('nipt', '') }}" maxlength="10" autocomplete="off" aria-describedby="host-nipt-help">
+  <p><small id="host-nipt-help">A letter, 8 digits and a letter, like L00000000X.</small></p>
+  <label><input type="checkbox" name="vat_registered" value="1"{% if values.get('vat_registered') %} checked{% endif %}> Registered for VAT (business only)</label>
+  <p><button type="submit">Save the host</button></p>
+</form>
+{% endblock %}

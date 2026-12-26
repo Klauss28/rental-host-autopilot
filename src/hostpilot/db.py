@@ -97,6 +97,7 @@ CREATE TABLE IF NOT EXISTS conversations (
   booking_id INTEGER REFERENCES bookings(id),   -- linked by the host, never guessed
   mode TEXT NOT NULL DEFAULT 'draft' CHECK (mode IN ('draft', 'auto')),
   needs_host INTEGER NOT NULL DEFAULT 0 CHECK (needs_host IN (0, 1)),
+  handled_until INTEGER NOT NULL DEFAULT 0,     -- last message the host saw when marking it handled
   UNIQUE (property_id, guest_phone)
 );
 CREATE TABLE IF NOT EXISTS messages (

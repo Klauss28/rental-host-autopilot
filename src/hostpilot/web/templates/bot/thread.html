@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Conversation{% endblock %}
+{% block content %}
+{% set who = {"claude": "Claude", "offline": "Canned offline answer", "host": "You"} %}
+<p><a href="/messages">All conversations</a></p>
+<h1>{{ conversation.guest_phone }}</h1>
+<p>{{ prop.name }}. Who answers guests now: <strong>{{ responder }}</strong>.</p>
+<p class="soft">"Sent" means the reply is in this app's outbox. This version does not send anything to WhatsApp.</p>
+
+{% if conversation.needs_host %}
+<div class="note bad" role="status">
+  <strong>This guest is waiting for you.</strong>
+  {% if flag_reason %}<br>{{ flag_reason }}{% endif %}
+  {% if conversation.mode == "auto" %}<br>Automatic replies are paused for this guest until you have handled it. New replies are saved as drafts.{% endif %}
+  <form class="inline" method="post" action="/messages/{{ conversation.id }}/handled">
+    <input type="hidden" name="seen" value="{{ messages[-1].id if messages else 0 }}">
+    <button class="plain" type="submit">Mark as handled</button>
+  </form>
+</div>
+{% endif %}
+
+<h2>Thread</h2>
+{% for m in messages %}
+  {% if m.direction == "in" %}
+    <div class="bubble"><small class="soft">Guest · {{ m.created_at[:16]|replace("T", " ") }}</small><br>{{ m.text }}</div>
+  {% elif m.status == "sent" %}
+    <div class="bubble out"><small class="soft">{{ who[m.author] }} · in the outbox · {{ m.created_at[:16]|replace("T", " ") }}{% if m.author == "offline" %} · canned offline answer, not written by Claude{% endif %}</small><br>{{ m.text }}</div>
+  {% elif m.status == "discarded" and not m.text %}
+    <p class="note warn"><small>Note for you · {{ m.created_at[:16]|replace("T", " ") }}</small><br>{{ m.reason or "The bot could not answer." }}</p>
+  {% elif m.status == "discarded" %}
+    <div class="bubble out soft"><small>Discarded draft · {{ who[m.author] }}</small><br>{{ m.text }}</div>
+  {% endif %}
+{% else %}<p>No messages yet.</p>{% endfor %}
+
+{% for m in messages if m.status == "draft" %}
+<form class="box" method="post" action="/messages/{{ conversation.id }}/draft">
+  <input type="hidden" name="message_id" value="{{ m.id }}">
+  <label for="draft-{{ m.id }}">Draft reply ({{ who[m.author] }}). Edit it before you send.</label>
+  {% if m.reason %}<p class="note warn">Needs you: {{ m.reason }}</p>{% endif %}
+  <textarea id="draft-{{ m.id }}" name="text" required maxlength="2000">{{ m.text }}</textarea>
+  <p>
+    <button type="submit" name="action" value="send">Send to the outbox</button>
+    <button class="plain" type="submit" name="action" value="save">Save changes</button>
+    <button class="danger" type="submit" name="action" value="discard" formnovalidate>Discard</button>
+  </p>
+</form>
+{% endfor %}
+
+<h2>Write a reply yourself</h2>
+<form class="box" method="post" action="/messages/{{ conversation.id }}/reply">
+  <label for="reply-text">Your reply</label>
+  <textarea id="reply-text" name="text" required maxlength="2000"></textarea>
+  <p><button type="submit">Send to the outbox</button></p>
+</form>
+
+<h2>Settings of this conversation</h2>
+<form class="box" method="post" action="/messages/{{ conversation.id }}/mode">
+  <label for="mode">How replies are handled</label>
+  <select id="mode" name="mode">
+    <option value="draft"{% if conversation.mode == "draft" %} selected{% endif %}>Draft: I check every reply</option>
+    <option value="auto"{% if conversation.mode == "auto" %} selected{% endif %}>Automatic: replies the bot is sure about go to the outbox</option>
+  </select>
+  <p class="soft">Automatic never sends a reply that asks for you, and never answers a guest who is already waiting for you: those replies stay drafts until you have handled the conversation. It also keeps a reply as a draft when the guest writes about price, payment, refunds, cancelling or changing dates.</p>
+  <p><button type="submit">Save</button></p>
+</form>
+
+<form class="box" method="post" action="/messages/{{ conversation.id }}/booking">
+  <label for="booking">Booking of this guest</label>
+  <select id="booking" name="booking_id">
+    <option value="">None</option>
+    {% for b in bookings %}
+    <option value="{{ b.id }}"{% if b.id == conversation.booking_id %} selected{% endif %}>{{ b.check_in|day }} to {{ b.check_out|day }}, {{ b.guest_name or "no name" }} ({{ b.source }}, {{ b.kind }}, {{ b.status }})</option>
+    {% endfor %}
+  </select>
+  <p class="soft">Only you link a booking; it is never guessed. Only bookings of {{ prop.name }} are listed.</p>
+  <p><button type="submit">Save</button></p>
+</form>
+
+<div class="card">
+  <h3>Private details (door code, wifi)</h3>
+  {% if access.allowed %}
+    <p><span class="tag good">available to the bot</span> {{ access.reason }}</p>
+    {% if not has_private %}<p class="soft">This property has no private details saved.</p>{% endif %}
+  {% else %}
+    <p><span class="tag bad">not available to the bot</span> {{ access.reason }}</p>
+    <p class="soft">The bot does not receive them at all, so the guest is told that you will send them.</p>
+  {% endif %}
+</div>
+
+{% if properties|length > 1 %}
+<form class="box" method="post" action="/messages/{{ conversation.id }}/property">
+  <label for="property">Property of this conversation</label>
+  <select id="property" name="property_id">
+    {% for p in properties %}<option value="{{ p.id }}"{% if p.id == conversation.property_id %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+  </select>
+  <p class="soft">Use this when a new number wrote and the app could not know the property. It unlinks the booking.</p>
+  <p><button class="plain" type="submit">Move</button></p>
+</form>
+{% endif %}
+
+<h2>Simulator: write as this guest</h2>
+<form class="box" method="post" action="/messages/{{ conversation.id }}/simulate">
+  <label for="sim-text">Guest message</label>
+  <textarea id="sim-text" name="text" required maxlength="2000"></textarea>
+  <p><button type="submit">Send as the guest</button></p>
+</form>
+{% endblock %}

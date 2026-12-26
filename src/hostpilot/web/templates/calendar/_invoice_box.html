@@ -1,0 +1,3 @@
+{% macro invoice_box(state, key) %}{% if state %}
+  <p class="note warn"><label for="confirm-{{ key }}"><input type="checkbox" id="confirm-{{ key }}" name="confirm_invoice" value="yes"> I know this booking already has an invoice, and I will correct it with the provider or my accountant</label> <small>(invoice state: {{ state }})</small></p>
+{% endif %}{% endmacro %}

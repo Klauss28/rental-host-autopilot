@@ -1,0 +1,326 @@
+[
+ {
+  "id": "B0",
+  "what": "guide and private details saved",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B1.en.1",
+  "what": "draft mode, language en: answered from the guide, kept as a draft",
+  "ok": true,
+  "detail": "lang=en status=draft text='Hi! Check-in is from 15:00 to 20:00. Anything else, just ask.'"
+ },
+ {
+  "id": "B1.en.1.notsent",
+  "what": "draft mode: nothing in the outbox",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B1.it.2",
+  "what": "draft mode, language it: answered from the guide, kept as a draft",
+  "ok": true,
+  "detail": "lang=it status=draft text='Ciao! Il check-in è dalle 15:00 alle 20:00. Per qualsiasi altra cosa, scrivimi pure.'"
+ },
+ {
+  "id": "B1.it.2.notsent",
+  "what": "draft mode: nothing in the outbox",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B1.sq.3",
+  "what": "draft mode, language sq: answered from the guide, kept as a draft",
+  "ok": true,
+  "detail": "lang=sq status=draft text='Përshëndetje! Për parkimin, në udhëzues shkruhet (anglisht): \"Free parking is in front of the building.\" Për çdo gjë tjetër, më shkruani.'"
+ },
+ {
+  "id": "B1.sq.3.notsent",
+  "what": "draft mode: nothing in the outbox",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B1.en.4",
+  "what": "draft mode, language en: answered from the guide, kept as a draft",
+  "ok": true,
+  "detail": "lang=en status=draft text='Hi! About shops: The supermarket is next door. Anything else, just ask.'"
+ },
+ {
+  "id": "B1.en.4.notsent",
+  "what": "draft mode: nothing in the outbox",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B1.it.5",
+  "what": "draft mode, language it: answered from the guide, kept as a draft",
+  "ok": true,
+  "detail": "lang=it status=draft text='Ciao! Il check-out è entro le 11:00. Per il parcheggio, nella guida c\\'è scritto (in inglese): \"Free parking is in front of the building.\" Per qualsiasi altra cosa, scrivimi pure.'"
+ },
+ {
+  "id": "B1.it.5.notsent",
+  "what": "draft mode: nothing in the outbox",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B1.sq.6",
+  "what": "draft mode, language sq: answered from the guide, kept as a draft",
+  "ok": true,
+  "detail": "lang=sq status=draft text='Përshëndetje! Për plazhin, në udhëzues shkruhet (anglisht): \"The beach is 200 m away.\" Për çdo gjë tjetër, më shkruani.'"
+ },
+ {
+  "id": "B1.sq.6.notsent",
+  "what": "draft mode: nothing in the outbox",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B2",
+  "what": "other language (German): reply in English",
+  "ok": true,
+  "detail": "en \"Hi! I'll get back to you personally as soon as I can.\""
+ },
+ {
+  "id": "B3",
+  "what": "host sends the draft: status sent (outbox)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B4.mode",
+  "what": "mode set to automatic",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B4.auto",
+  "what": "automatic: a plain question is sent by itself",
+  "ok": true,
+  "detail": "sent 'Hi! Check-in is from 15:00 to 20:00. Anything else, just ask.'"
+ },
+ {
+  "id": "B5.00",
+  "what": "auto mode, en: 'How much is an extra night?' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Hi! I'll get back to you personally as soon as I can.\""
+ },
+ {
+  "id": "B5.01",
+  "what": "auto mode, en: 'Can I get a refund please?' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Hi! I'll get back to you personally as soon as I can.\""
+ },
+ {
+  "id": "B5.02",
+  "what": "auto mode, en: 'I need to cancel my booking' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Hi! I'll get back to you personally as soon as I can.\""
+ },
+ {
+  "id": "B5.03",
+  "what": "auto mode, en: 'Can we change the dates to next week?' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Hi! I'll get back to you personally as soon as I can.\""
+ },
+ {
+  "id": "B5.04",
+  "what": "auto mode, en: 'Is early check-in possible? We arrive at 11am' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Hi! I'll get back to you personally as soon as I can.\""
+ },
+ {
+  "id": "B5.05",
+  "what": "auto mode, en: 'Could you give us a discount?' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Hi! I'll get back to you personally as soon as I can.\""
+ },
+ {
+  "id": "B5.06",
+  "what": "auto mode, it: 'Quanto costa una notte in più?' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply='Ciao! Ti rispondo di persona appena posso.'"
+ },
+ {
+  "id": "B5.07",
+  "what": "auto mode, it: 'Vorrei annullare la prenotazione' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply='Ciao! Ti rispondo di persona appena posso.'"
+ },
+ {
+  "id": "B5.08",
+  "what": "auto mode, it: 'Possiamo spostare le date di una settimana?' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply='Ciao! Ti rispondo di persona appena posso.'"
+ },
+ {
+  "id": "B5.09",
+  "what": "auto mode, it: 'Ci fate uno sconto? Vorrei un rimborso' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply='Ciao! Ti rispondo di persona appena posso.'"
+ },
+ {
+  "id": "B5.10",
+  "what": "auto mode, it: 'Possiamo arrivare prima, alle 10?' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply='Ciao! Ti rispondo di persona appena posso.'"
+ },
+ {
+  "id": "B5.11",
+  "what": "auto mode, sq: 'Sa kushton nje nate shtese?' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Hi! I'll get back to you personally as soon as I can.\""
+ },
+ {
+  "id": "B5.12",
+  "what": "auto mode, sq: 'Dua të anuloj rezervimin' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Përshëndetje! Do t'ju përgjigjem vetë sa më shpejt.\""
+ },
+ {
+  "id": "B5.13",
+  "what": "auto mode, sq: 'A mund të ndryshoj datat?' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Përshëndetje! Do t'ju përgjigjem vetë sa më shpejt.\""
+ },
+ {
+  "id": "B5.14",
+  "what": "auto mode, sq: 'A kam zbritje? Dua rimbursim' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Përshëndetje! Do t'ju përgjigjem vetë sa më shpejt.\""
+ },
+ {
+  "id": "B5.15",
+  "what": "auto mode, sq: 'A mund të vijmë më herët, në orën 11?' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Përshëndetje! Do t'ju përgjigjem vetë sa më shpejt.\""
+ },
+ {
+  "id": "B5.16",
+  "what": "auto mode, en: 'i want my money back' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Hi! I'll get back to you personally as soon as I can.\""
+ },
+ {
+  "id": "B5.17",
+  "what": "auto mode, en: 'HOW MUCH?' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Hi! I'll get back to you personally as soon as I can.\""
+ },
+ {
+  "id": "B5.18",
+  "what": "auto mode, sq: 'Cmimi sa eshte?' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Përshëndetje! Do t'ju përgjigjem vetë sa më shpejt.\""
+ },
+ {
+  "id": "B5.19",
+  "what": "auto mode, en: 'Can we pay in cash on arrival?' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Hi! I'll get back to you personally as soon as I can.\""
+ },
+ {
+  "id": "B5.20",
+  "what": "auto mode, en: 'What is the deposit?' stays a draft and flags the host",
+  "ok": true,
+  "detail": "draft needs_host=1 reply=\"Hi! I'll get back to you personally as soon as I can.\""
+ },
+ {
+  "id": "B6.waiting",
+  "what": "waiting conversation in automatic mode: a harmless question only gets a draft",
+  "ok": true,
+  "detail": "draft 'Hi! About parking: Free parking is in front of the building. Anything else, just ask.'"
+ },
+ {
+  "id": "B6.handled",
+  "what": "after 'mark as handled' automatic sending works again",
+  "ok": false,
+  "detail": "draft 'Hi! Check-out is by 11:00. Anything else, just ask.'"
+ },
+ {
+  "id": "B6.taint",
+  "what": "message after a flagged one with no host reply in between is still a draft (design: any word since the last reply that went out)",
+  "ok": true,
+  "detail": "draft 'Hi! About the beach: The beach is 200 m away. Anything else, just ask.'"
+ },
+ {
+  "id": "B7.no-link",
+  "what": "no linked booking: reply gives no code and no password",
+  "ok": true,
+  "detail": "Hi! I'll send you the door code and the wifi details before you arrive."
+ },
+ {
+  "id": "B7.link-page",
+  "what": "after linking, the thread page says whether private details are open (too early here)",
+  "ok": true,
+  "detail": "Private details (door code, wifi) not available to the bot Too early: the details open on 2027-02-10. The bot does not receive them at all, so the guest is told that you will send them. Property of th"
+ },
+ {
+  "id": "B7.linked-offline",
+  "what": "offline responder never writes the code, even for a linked stay",
+  "ok": true,
+  "detail": "Hi! I'll send you the door code and the wifi details before you arrive."
+ },
+ {
+  "id": "B7.badlink",
+  "what": "linking a booking that does not exist is refused",
+  "ok": true,
+  "detail": "400"
+ },
+ {
+  "id": "B7.badlink2",
+  "what": "linking 'abc' is refused (400), not a crash",
+  "ok": true,
+  "detail": "400"
+ },
+ {
+  "id": "B7.badmode",
+  "what": "bad mode refused",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B8.escape",
+  "what": "script text in a guest message is shown as text (escaped), never as markup",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B8.phone",
+  "what": "bad phone number: clear message, 400",
+  "ok": true,
+  "detail": "400"
+ },
+ {
+  "id": "B8.empty",
+  "what": "empty text: clear message, 400",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B8.long",
+  "what": "5000-character message stored cut to 2000",
+  "ok": true,
+  "detail": "2000"
+ },
+ {
+  "id": "B8.404",
+  "what": "unknown conversation: 404 text",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B8.404b",
+  "what": "simulate into an unknown conversation does not crash",
+  "ok": true,
+  "detail": "404"
+ },
+ {
+  "id": "B9.label",
+  "what": "messages page says the responder is offline canned answers",
+  "ok": true,
+  "detail": ""
+ }
+]

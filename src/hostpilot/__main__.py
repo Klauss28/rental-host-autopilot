@@ -26,7 +26,14 @@ def main() -> None:
             conn.close()
         print(f"Demo data written to {config.db_path()}")
     else:
-        uvicorn.run("hostpilot.app:create_app", factory=True, host="127.0.0.1", port=args.port)
+        # No access log: WhatsApp puts the verify token in the address of its first call.
+        uvicorn.run(
+            "hostpilot.app:create_app",
+            factory=True,
+            host="127.0.0.1",
+            port=args.port,
+            access_log=False,
+        )
 
 
 if __name__ == "__main__":

@@ -2,22 +2,24 @@
 {% block content %}
 <h1>Overview</h1>
 <ul class="tiles">
-  <li><a href="/bookings"><b>{{ todo.unconfirmed }}</b> bookings to confirm</a></li>
-  <li><a href="/bookings"><b>{{ todo.missing }}</b> gone from the calendar</a></li>
-  <li><a href="/bookings"><b>{{ todo.unpriced }}</b> stays without a price</a></li>
+  <li><a href="/bookings?state=confirm&amp;when=all"><b>{{ todo.unconfirmed }}</b> bookings to confirm</a></li>
+  <li><a href="/bookings?state=missing&amp;when=all"><b>{{ todo.missing }}</b> gone from the calendar</a></li>
+  <li><a href="/bookings?state=unpriced&amp;when=all"><b>{{ todo.unpriced }}</b> stays without an amount</a></li>
   <li><a href="/invoices"><b>{{ todo.drafts }}</b> invoice drafts to check</a></li>
   <li><a href="/invoices"><b>{{ todo.problems }}</b> invoices with a problem</a></li>
   <li><a href="/messages"><b>{{ todo.waiting }}</b> guests waiting for you</a></li>
 </ul>
 <h2>Current and next stays</h2>
+<p class="soft">The calendars bring the dates only. Open a stay to add the guest and the amount you were paid.</p>
 {% if stays %}
 <div class="scroll"><table>
-  <thead><tr><th>Property</th><th>Check-in</th><th>Check-out</th><th>Guest</th><th>From</th><th>State</th></tr></thead>
+  <thead><tr><th>Property</th><th>Check-in</th><th>Check-out</th><th>Guest</th><th>From</th><th class="num">Room total</th><th>State</th></tr></thead>
   <tbody>
   {% for stay in stays %}
     <tr>
       <td>{{ stay.property_name }}</td><td>{{ stay.check_in|day }}</td><td>{{ stay.check_out|day }}</td>
       <td><a href="/bookings/{{ stay.id }}">{{ stay.guest_name or "Add the guest" }}</a></td><td>{{ stay.source|capitalize }}</td>
+      <td class="num">{% if stay.kind != "stay" %}-{% elif stay.room_total_cents is none %}<a href="/bookings/{{ stay.id }}">Add the amount</a>{% else %}{{ stay.room_total_cents|money(stay.currency) }}{% endif %}</td>
       <td>{% if stay.status == "missing" %}<span class="tag bad">gone from the calendar</span>{% elif stay.kind == "unconfirmed" %}<span class="tag warn">to confirm</span>{% else %}<span class="tag good">stay</span>{% endif %}</td>
     </tr>
   {% endfor %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<h1>Bookings</h1>
+<p>Stays and blocked days from your calendars, and the ones you add by hand. <a href="/bookings/new">Add a booking by hand</a></p>
+
+<form class="box" method="get" action="/bookings" aria-label="Filter the bookings">
+  <div class="row">
+    <div>
+      <label for="f-property">Property</label>
+      <select id="f-property" name="property">
+        <option value="">All properties</option>
+        {% for p in properties %}<option value="{{ p.id }}"{% if chosen.property == p.id %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="f-state">Show</label>
+      <select id="f-state" name="state">
+        {% for key, label in states.items() %}<option value="{{ key }}"{% if chosen.state == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="f-when">Dates</label>
+      <select id="f-when" name="when">
+        {% for key, label in whens.items() %}<option value="{{ key }}"{% if chosen.when == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><button type="submit">Filter</button></div>
+  </div>
+</form>
+
+{% if chosen.state == "clashes" %}
+<p class="soft">A clash is two bookings of one property on the same night. Blocked days never count as a clash. If one of the two is only a copy of the other calendar, open it and mark it as a block.</p>
+{% elif chosen.state == "confirm" %}
+<p class="soft">Booking.com uses the same text for a real booking and for a day you closed, so the app cannot tell. Open each one and choose: a stay or a block.</p>
+{% endif %}
+
+{% if rows %}
+<div class="scroll"><table>
+  <thead><tr><th>Check-in</th><th>Check-out</th><th class="num">Nights</th><th>Property</th><th>From</th><th>Guest</th><th>State</th><th class="num">Room total</th></tr></thead>
+  <tbody>
+  {% for item in rows %}
+    {% set b = item.row %}
+    <tr>
+      <td><a href="/bookings/{{ b.id }}">{{ b.check_in|day }}</a></td><td>{{ b.check_out|day }}</td><td class="num">{{ item.nights }}</td>
+      <td>{{ b.property_name }}</td><td>{{ sources[b.source] }}</td>
+      <td>{{ b.guest_name or "-" }}</td>
+      <td><span class="tag {{ item.css }}">{{ item.label }}</span>{% if item.clash %} <span class="tag bad">clash</span>{% endif %}</td>
+      <td class="num">{% if b.kind == "stay" %}{{ b.room_total_cents|money(b.currency) }}{% else %}-{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p>No bookings match. <a href="/properties">Add a calendar</a> or <a href="/bookings/new">add a booking by hand</a>.</p>
+{% endif %}
+{% endblock %}

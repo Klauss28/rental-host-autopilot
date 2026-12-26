@@ -42,5 +42,7 @@ def demo_db(db):
 @pytest.fixture
 def client():
     """A browser on the dashboard: sends the Origin header that changing requests need."""
-    with TestClient(create_app(), headers={"origin": "http://testserver"}) as test_client:
+    with TestClient(
+        create_app(), base_url="http://localhost", headers={"origin": "http://localhost"}
+    ) as test_client:
         yield test_client

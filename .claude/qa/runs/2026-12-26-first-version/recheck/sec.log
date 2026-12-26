@@ -1,0 +1,112 @@
+PASS W1 verify with the right token echoes the challenge  [200 '12345']
+PASS W2 verify refused: ['challenge=1', 'mode=subscr', 'verify_token=wrong']  [403]
+PASS W3 verify refused: ['challenge=1', 'mode=subscr']  [403]
+PASS W4 verify refused: ['challenge=1', 'mode=unsubs', 'verify_token=qa-ver']  [403]
+PASS W5 verify refused: ['challenge=xxxxxx', 'mode=subscr', 'verify_token=qa-ver']  [403]
+PASS W6 verify refused: ['challenge=1', 'mode=subscr', 'verify_token=']  [403]
+PASS W7 no signature header: 403  [403]
+PASS W8 wrong signature: 403  [403]
+PASS W9 zero signature: 403
+PASS W10 signature without the sha256= prefix: 403
+PASS W11 no refused request stored anything
+PASS W12 signature of a different body: 403
+PASS W13 correct signature: 200  [200]
+PASS W14 message stored; new number with several properties: no reply, flagged for the host (design: property is a guess)  [[{'status': 'discarded', 'language': None}]]
+PASS W15 same message id again: ignored, no second message or reply  [2]
+PASS W16 status-only payload: 200, nothing stored
+PASS W17 signed but broken JSON: 200, no crash  [200]
+PASS W18 body over 256 KB: 413  [413]
+PASS W19 photo from a guest: flagged for the host, no reply text for the guest  [{'needs_host': 1, 'replies': 0}]
+PASS W20 malformed sender is dropped
+PASS W21 script text from the webhook is escaped on the thread page
+PASS W22 webhook answered with wrong Host header and no Origin (design: signature is the check)
+PASS W23 no secret configured: POST refused (403) whatever the signature  [403]
+PASS W24 no secret configured: even a signature made with a guessed secret is refused
+PASS W25 no verify token configured: empty token does not verify
+PASS W26 no verify token configured: any token refused
+PASS O1 GET / with Host: evil.example.test: 403
+PASS O2 GET / with Host: 127.0.0.1.evil.test: 403
+PASS O3 GET / with Host: localhost:8041: 200
+PASS O4 GET / with Host: [::1] style / empty host: 403
+PASS O5 GET / with Host: user@127.0.0.1: refused or served as 127.0.0.1 (note)
+PASS O6 POST with a foreign Origin: 403
+PASS O7 POST with no Origin: 403
+PASS O8 POST with Origin: null: 403
+PASS O9 POST with Origin of another port on this computer: 403
+PASS O10 POST with a foreign Host and a matching foreign Origin: 403
+PASS O11 POST with the same Origin and Host: accepted
+PASS O12 only the legitimate POST created a host  [3->4]
+PASS O13 path trick /webhooks/../hosts with foreign Host/Origin does not reach /hosts  [404]
+PASS O14 encoded path trick /webhooks/%2e%2e/hosts does not reach /hosts  [404]
+PASS O15 double slash path is not treated as a webhook  [403]
+PASS C1 CSP header on pages  [default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none']
+PASS C2 nosniff and referrer policy
+PASS C3 CSP also on a CSS file and a 404
+PASS C4 no docs/openapi exposed
+PASS F00 Airbnb feed address refused: 'http://www.airbnb.com/calendar/ical/1.ics'  [422 ]
+PASS F01 Airbnb feed address refused: 'https://127.0.0.1/cal.ics'  [422 ]
+PASS F02 Airbnb feed address refused: 'https://localhost/cal.ics'  [422 ]
+PASS F03 Airbnb feed address refused: 'https://192.168.0.10/cal.ics'  [422 ]
+PASS F04 Airbnb feed address refused: 'https://10.0.0.1/cal.ics'  [422 ]
+PASS F05 Airbnb feed address refused: 'https://169.254.169.254/latest/meta-data'  [422 ]
+PASS F06 Airbnb feed address refused: 'https://[::1]/cal.ics'  [422 ]
+PASS F07 Airbnb feed address refused: 'https://airbnb.com.evil.test/cal.ics'  [422 ]
+PASS F08 Airbnb feed address refused: 'https://evilairbnb.com/cal.ics'  [422 ]
+PASS F09 Airbnb feed address refused: 'https://www.airbnb.com@evil.test/cal.ics'  [422 ]
+PASS F10 Airbnb feed address refused: 'https://user:pw@www.airbnb.com/cal.ics'  [422 ]
+PASS F11 Airbnb feed address refused: 'https://www.airbnb.com:8443/cal.ics'  [422 ]
+PASS F12 Airbnb feed address refused: 'file:///etc/hosts'  [422 ]
+PASS F13 Airbnb feed address refused: 'ftp://www.airbnb.com/x'  [422 ]
+PASS F14 Airbnb feed address refused: '//www.airbnb.com/x'  [422 ]
+PASS F15 Airbnb feed address refused: 'https://www.airbnb.com\\@evil.test/x'  [422 ]
+PASS F16 Airbnb feed address refused: 'https://www.booking.com/x.ics'  [422 ]
+PASS F17 Airbnb feed address refused: 'https://www.airbnb.com./x.ics'  [422 ]
+PASS F18 Airbnb feed address refused: 'https://2130706433/x'  [422 ]
+PASS F19 Airbnb feed address refused: 'https://0x7f.1/x'  [422 ]
+PASS F20 Airbnb feed address refused: 'https://www.airbnb.com/x y'  [422 ]
+PASS F21 Airbnb feed address refused: 'javascript:alert(1)'  [422 ]
+PASS F22 Airbnb feed address refused: 'https://www.airbnb.com/"><script>alert(1)</script>'  [303 ]
+PASS F23 Airbnb feed address refused: ''  [422 ]
+PASS F90 an Airbnb address is refused for the Booking slot
+PASS F91 unknown source slot: 404
+PASS F92 a good Airbnb address is saved and shown masked (secret part never on the page)
+PASS F93 the secret is not on the properties list or the overview either
+PASS U1 upload over 2 MB: refused with a message  [422]
+PASS U2 upload without a source: refused with a message
+PASS U3 upload without a file: refused with a message  [422]
+PASS U4 foreign link in the description is not kept; very long UID cut  [{'reservation_url': None, 'n': 300}]
+PASS E1 host name with script text accepted as text
+PASS E2 script text in host, property, guide, guest and notes is escaped on every page  [[]]
+PASS E3 CSV: the guest name starting with = is neutralised (leading apostrophe)  [Guest,Check-in,Check-out,Gross ALL,Commission ALL,Net ALL,Running gross ALL,Running net ALL,Note
+2026-11,2026-11-03,paid,Demo <script>alert(1)</script> house,"'=HYPERLINK(""http://example.test"",""De]
+PASS E4 Excel: no text cell starts with = + - @  [[]]
+PASS E5 Excel: the guest cell is the neutralised text
+PASS V1 host with no name  [422 ]
+PASS V2 business without NIPT  [422 ]
+PASS V3 business with a bad NIPT  [422 ]
+PASS V4 individual ticked as VAT registered  [422 ]
+PASS V5 property with no host  [422 ]
+PASS V6 property with no name  [422 ]
+PASS V7 booking with check-out before check-in  [422 ]
+PASS V8 booking with a date typed as 5/5/2027  [422 ]
+PASS V9 booking with an amount 'abc'  [422 ]
+PASS V10 booking with a negative amount  [422 ]
+PASS V11 booking with 3 decimals  [422 ]
+PASS V12 commission bigger than the room  [422 ]
+PASS V13 EUR rate that is not a rate  [422 ]
+PASS V14 stay longer than 366 nights  [422 ]
+PASS V15 extra outside the stay  [422 ]
+PASS V16 extra with quantity 0  [422 ]
+PASS V17 extra with no description  [422 ]
+PASS V18 extra with an unknown kind  [422 ]
+PASS V19 extra price 'free'  [422 ]
+PASS V20 year 1999 in a date  [422 ]
+PASS N0 unknown id /bookings/99999: 404 with a readable page  [404 '{"detail":"No such booking."}']
+PASS N1 unknown id /hosts/99999: 404 with a readable page  [404 '{"detail":"No such host."}']
+PASS N2 unknown id /properties/99999: 404 with a readable page  [404 '{"detail":"No such property."}']
+PASS N3 unknown id /invoices/99999: 404 with a readable page  [404 'Invoice not found · Host autopilot Skip to content Host autopilot Overview Booki']
+PASS N4 unknown id /messages/99999: 404 with a readable page  [404 'There is no such conversation.']
+PASS N10 bad value in /bookings/abc: no server error  [422 application/json '{"detail":[{"type":"int_parsing","loc":["path","booking_id"],"msg":"Input should']
+PASS N11 bad value in /invoices/abc: no server error  [422 application/json '{"detail":[{"type":"int_parsing","loc":["path","invoice_id"],"msg":"Input should']
+PASS N12 bad value in /income?year=abc&host=zzz: no server error  [200 text/html; charset=utf-8 '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="v']
+PASS N13 bad value in /bookings?property=abc&state=zz&when=zz: no server error  [200 text/html; charset=utf-8 '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="v']

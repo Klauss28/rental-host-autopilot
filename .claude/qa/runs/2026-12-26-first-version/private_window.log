@@ -1,0 +1,13 @@
+PASS P1 2 days before check-in (2027-06-08): not in the prompt
+PASS P2 day before check-in (2027-06-09): in the prompt
+PASS P3 check-in day: in the prompt
+PASS P4 check-out day (2027-06-14): in the prompt
+PASS P5 day after check-out (2027-06-15): not in the prompt
+PASS P6 booking of another property linked: not in the prompt
+PASS P7 no booking linked: not in the prompt
+PASS P8 booking marked as a block: not in the prompt
+PASS P9 booking cancelled: not in the prompt
+PASS P10 booking missing from the calendar: not in the prompt
+PASS P11 booking still unconfirmed: not in the prompt
+PASS P12 guest text is only in the user turn, never in the system prompt
+PASS P13 a host-typed guide cannot close its own tag
